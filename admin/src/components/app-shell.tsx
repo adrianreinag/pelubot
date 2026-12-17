@@ -162,7 +162,7 @@ export function AppShell({ email }: { email: string }) {
       </aside>
 
       {/* Hoja blanca */}
-      <div className="flex min-h-dvh min-w-0 flex-1 flex-col bg-card md:min-h-[calc(100dvh-18px)] md:rounded-[15px] md:border md:border-sheet-border">
+      <div className="flex min-h-dvh min-w-0 flex-1 flex-col bg-card md:h-[calc(100dvh-18px)] md:min-h-0 md:overflow-hidden md:rounded-[15px] md:border md:border-sheet-border">
         <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-outline-variant bg-card px-4 py-3 md:static md:rounded-t-[15px] md:px-6 md:py-[.82rem]">
           <Button variant="ghost" size="icon-sm" className="rounded-lg max-md:hidden" onClick={toggleMini} aria-expanded={!mini} aria-label={mini ? "Expandir barra lateral" : "Contraer barra lateral"}><PanelLeft className="size-[18px]" /></Button>
           <Button variant="ghost" size="icon-sm" className="rounded-lg md:hidden" onClick={() => setMenu(true)} aria-label="Abrir menú"><Menu className="size-[18px]" /></Button>
@@ -181,8 +181,9 @@ export function AppShell({ email }: { email: string }) {
           </div>
         )}
 
-        <main key={id ?? pathname.split("/")[1]} className="animate-arrive w-full min-w-0 flex-1 p-4 md:p-[clamp(1.5rem,2.25vw,2.75rem)]">
-          <div className="max-w-[1480px]"><Suspense fallback={<ListSkeleton rows={5} />}><Outlet /></Suspense></div>
+        {/* En escritorio la hoja tiene alto fijo y solo se desplaza el contenido; así una pantalla puede ocupar justo la vista. */}
+        <main key={id ?? pathname.split("/")[1]} className="animate-arrive flex w-full min-w-0 flex-1 flex-col p-4 md:min-h-0 md:overflow-y-auto md:p-[clamp(1.5rem,2.25vw,2.75rem)]">
+          <div className="flex w-full max-w-[1480px] flex-1 flex-col md:min-h-0"><Suspense fallback={<ListSkeleton rows={5} />}><Outlet /></Suspense></div>
         </main>
       </div>
 
