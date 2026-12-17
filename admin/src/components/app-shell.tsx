@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate, useParams } from "react-router";
 import { ArrowUpRight, ChevronRight, ChevronsUpDown, LogOut, Menu, Monitor, Moon, PanelLeft, Plus, Scissors, Search, Settings, Store, Sun, TriangleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -7,6 +7,7 @@ import { useTheme } from "@/lib/theme";
 import { useGlobalPause, useTenants } from "@/hooks/use-data";
 import { initials } from "@/lib/format";
 import { Button } from "@/components/ui/button";
+import { ListSkeleton } from "@/components/page";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger, DropdownMenuRadioGroup, DropdownMenuRadioItem } from "@/components/ui/dropdown-menu";
@@ -181,7 +182,7 @@ export function AppShell({ email }: { email: string }) {
         )}
 
         <main key={id ?? pathname.split("/")[1]} className="animate-arrive w-full min-w-0 flex-1 p-4 md:p-[clamp(1.5rem,2.25vw,2.75rem)]">
-          <div className="mx-auto max-w-[1240px]"><Outlet /></div>
+          <div className="max-w-[1480px]"><Suspense fallback={<ListSkeleton rows={5} />}><Outlet /></Suspense></div>
         </main>
       </div>
 

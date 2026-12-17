@@ -68,3 +68,16 @@ export function ListSkeleton({ rows = 5, className }: { rows?: number; className
     </div>
   );
 }
+
+// Sección de configuración a dos columnas: qué es (izquierda) y el formulario (derecha).
+export function SettingsSection({ title, description, badge, children }: { title: ReactNode; description?: ReactNode; badge?: ReactNode; children: ReactNode }) {
+  return (
+    <section className="grid gap-4 border-t border-outline-variant py-8 first:border-0 first:pt-2 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-12">
+      <div>
+        <h2 className="flex flex-wrap items-center gap-2 type-title-md">{title}{badge}</h2>
+        {description && <div className="mt-1.5 max-w-[46ch] type-body-md text-on-surface-variant">{description}</div>}
+      </div>
+      <div className="min-w-0 max-w-4xl">{children}</div>
+    </section>
+  );
+}

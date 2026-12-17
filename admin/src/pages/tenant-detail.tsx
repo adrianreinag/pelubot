@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { callFn, supabase, isOnboarded, type Service, type Tenant } from "@/lib/supabase";
 import { fmtRelative } from "@/lib/format";
 import { useTenant } from "@/hooks/use-data";
-import { PageHeader, ErrorState, ListSkeleton, SectionTitle, Surface } from "@/components/page";
+import { PageHeader, ErrorState, ListSkeleton, SettingsSection, Surface } from "@/components/page";
 import { ConnectionStatus, TenantStatus } from "@/components/status";
 import { Confirm } from "@/components/confirm";
 import { ServicesEditor, servicesValid } from "@/components/services-editor";
@@ -121,13 +121,13 @@ function ServicesTab({ t, save }: { t: Tenant; save: SaveFn }) {
   useEffect(() => setV(t.services), [t.services]);
   const dirty = JSON.stringify(v) !== JSON.stringify(t.services);
   return (
-    <Surface className="max-w-3xl p-6">
-      <SectionTitle className="mb-1">Qué ofrece el salón</SectionTitle>
-      <p className="mb-5 type-body-md text-on-surface-variant">El bot solo reserva estos servicios y usa su duración para buscar huecos libres en el calendario.</p>
+    <SettingsSection title="Qué ofrece el salón" description="El bot solo reserva estos servicios y usa su duración para buscar huecos libres en el calendario. Si un precio queda vacío, dirá que lo confirma el salón.">
+    <Surface className="p-6">
       <ServicesEditor value={v} onChange={setV} />
       <SaveBar dirty={dirty} saving={saving} disabled={!servicesValid(v)} onReset={() => setV(t.services)}
         onSave={async () => { setSaving(true); await save({ services: v.map((s) => ({ ...s, name: s.name.trim() })) }, "Servicios guardados"); setSaving(false); }} />
     </Surface>
+    </SettingsSection>
   );
 }
 
@@ -139,14 +139,14 @@ function HoursTab({ t, save }: { t: Tenant; save: SaveFn }) {
   const dirty = JSON.stringify(v) !== JSON.stringify(initial);
   const problem = hoursProblems(v);
   return (
-    <Surface className="max-w-3xl p-6">
-      <SectionTitle className="mb-1">Horario de apertura</SectionTitle>
-      <p className="mb-4 type-body-md text-on-surface-variant">Se importó de Google. El bot no propone huecos fuera de estos tramos aunque el calendario esté libre.</p>
+    <SettingsSection title="Horario de apertura" description="Se importó de Google. El bot no propone huecos fuera de estos tramos aunque el calendario esté libre.">
+    <Surface className="p-6">
       <HoursEditor value={v} onChange={setV} />
       {problem && <p className="mt-3 type-body-md text-error">{problem}</p>}
       <SaveBar dirty={dirty} saving={saving} disabled={!!problem} onReset={() => setV(initial)}
         onSave={async () => { setSaving(true); await save({ opening_hours: toOpeningHours(v) }, "Horario guardado"); setSaving(false); }} />
     </Surface>
+    </SettingsSection>
   );
 }
 
@@ -159,7 +159,8 @@ function BotTab({ t, save }: { t: Tenant; save: SaveFn }) {
   useEffect(() => setV({ tone: t.tone, system_prompt: t.system_prompt, bot_pause_minutes: t.bot_pause_minutes, name: t.name }), [t]);
   const dirty = JSON.stringify(v) !== JSON.stringify(init);
   return (
-    <Surface className="max-w-3xl p-6">
+    <SettingsSection title="Cómo habla el bot" description="Nombre, tono e instrucciones propias del salón. Se suman a las reglas fijas: no inventar precios, confirmar antes de reservar y pasar al dueño lo que no sepa.">
+    <Surface className="p-6">
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <Label htmlFor="name" className="mb-2 block type-label-lg">Nombre con el que se presenta</Label>
@@ -180,7 +181,6 @@ function BotTab({ t, save }: { t: Tenant; save: SaveFn }) {
           <Label htmlFor="prompt" className="mb-2 block type-label-lg">Instrucciones propias del salón</Label>
           <Textarea id="prompt" rows={6} value={v.system_prompt} onChange={(e) => setV({ ...v, system_prompt: e.target.value })}
             placeholder="Ej.: Los sábados no hacemos mechas. Si preguntan por novias, pasa la conversación al dueño." />
-          <p className="mt-2 type-body-sm text-on-surface-variant">Se suman a las reglas fijas del bot: no inventar precios, confirmar antes de reservar y pasar al dueño lo que no sepa.</p>
         </div>
         <div className="sm:col-span-2">
           <Label className="mb-2 block type-label-lg">Cuando el dueño escribe desde su móvil, el bot se calla durante</Label>
@@ -194,6 +194,7 @@ function BotTab({ t, save }: { t: Tenant; save: SaveFn }) {
       <SaveBar dirty={dirty} saving={saving} disabled={!v.name.trim() || !v.tone.trim()} onReset={() => setV(init)}
         onSave={async () => { setSaving(true); await save({ ...v, name: v.name.trim(), tone: v.tone.trim() }, "Ajustes del bot guardados"); setSaving(false); }} />
     </Surface>
+    </SettingsSection>
   );
 }
 
@@ -226,7 +227,7 @@ function ConnectionsTab({ t }: { t: Tenant }) {
   };
 
   return (
-    <div className="grid max-w-5xl gap-4 lg:grid-cols-2">
+    <div className="grid max-w-6xl gap-4 lg:grid-cols-2">
       <Surface className="flex flex-col gap-4 p-6">
         <div className="flex items-center gap-3">
           <span className="grid size-10 place-items-center rounded-lg bg-surface-container text-on-surface"><MessageCircle className="size-5" /></span>

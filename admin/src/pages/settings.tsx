@@ -6,7 +6,7 @@ import { supabase } from "@/lib/supabase";
 import { fmtRelative } from "@/lib/format";
 import { useTheme } from "@/lib/theme";
 import { useSession } from "@/hooks/use-auth";
-import { PageHeader, SectionTitle, Surface, ErrorState } from "@/components/page";
+import { PageHeader, SettingsSection, Surface, ErrorState } from "@/components/page";
 import { Confirm } from "@/components/confirm";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,7 +21,7 @@ export default function Settings() {
   const status = useQuery({ queryKey: ["system_status"], queryFn: async () => { const { data, error } = await supabase.rpc("system_status"); if (error) throw error; return data as SystemStatus; } });
 
   return (
-    <div className="max-w-3xl">
+    <div>
       <PageHeader title="Ajustes" description="Acceso al panel, envío automático de reseñas y apariencia. La pausa de emergencia está en Establecimientos." />
       {status.error && <ErrorState error={status.error} className="mb-4" />}
 
@@ -57,9 +57,8 @@ function Admins() {
   };
 
   return (
-    <Surface className="mb-4 p-6">
-      <SectionTitle>Quién puede entrar</SectionTitle>
-      <p className="mt-1 mb-4 type-body-md text-on-surface-variant">Entran con un enlace que les llega al correo. Las peluquerías no tienen acceso al panel.</p>
+    <SettingsSection title="Quién puede entrar" description="Entran con un enlace que les llega al correo, sin contraseña. Las peluquerías no tienen acceso al panel.">
+    <Surface className="p-6">
       <ul className="mb-4 flex flex-col">
         {admins.data?.map((a) => (
           <li key={a} className="flex items-center gap-3 border-b border-outline-variant/50 py-2.5 last:border-0">
@@ -77,6 +76,7 @@ function Admins() {
         <Button type="submit" variant="tonal" disabled={busy}>{busy ? <Loader2 className="animate-spin" /> : <Plus />} Añadir</Button>
       </form>
     </Surface>
+    </SettingsSection>
   );
 }
 
@@ -93,31 +93,29 @@ function Reviews({ status, onSaved }: { status?: SystemStatus; onSaved: () => vo
     toast.success("Envío de reseñas configurado"); setUrl(""); setSecret(""); onSaved();
   };
   return (
-    <Surface className="mb-4 p-6">
-      <SectionTitle action={status && (ready ? <Badge variant="success">Activo</Badge> : <Badge variant="warning">Sin configurar</Badge>)}>Peticiones de reseña</SectionTitle>
-      <p className="mt-1 type-body-md text-on-surface-variant">
-        Cada 15 minutos se buscan las citas que terminaron hace entre 1 y 3 horas y se envía el enlace de Google a la clienta.
-        {status?.cron_last_run ? ` Última ejecución ${fmtRelative(status.cron_last_run)}${status.cron_last_status && status.cron_last_status !== "succeeded" ? ` (${status.cron_last_status})` : ""}.` : " Todavía no se ha ejecutado."}
-      </p>
-      <form onSubmit={save} className="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+    <SettingsSection title="Peticiones de reseña" badge={status && (ready ? <Badge variant="success">Activo</Badge> : <Badge variant="warning">Sin configurar</Badge>)}
+      description={<>Cada 15 minutos se buscan las citas que terminaron hace entre 1 y 3 horas y se envía el enlace de Google a la clienta.
+        {status?.cron_last_run ? ` Última ejecución ${fmtRelative(status.cron_last_run)}${status.cron_last_status && status.cron_last_status !== "succeeded" ? ` (${status.cron_last_status})` : ""}.` : " Todavía no se ha ejecutado."}</>}>
+    <Surface className="p-6">
+      <form onSubmit={save} className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
         <div><Label htmlFor="furl" className="mb-2 block type-label-lg">URL de las funciones</Label><Input id="furl" value={url} onChange={(e) => setUrl(e.target.value)} placeholder={status?.functions_url_set ? "Configurada (déjalo vacío para mantenerla)" : "https://<proyecto>.supabase.co/functions/v1"} /></div>
         <div><Label htmlFor="csec" className="mb-2 block type-label-lg">Secreto del cron</Label><Input id="csec" type="password" value={secret} onChange={(e) => setSecret(e.target.value)} placeholder={status?.cron_secret_set ? "Guardado" : "El mismo que CRON_SECRET"} /></div>
         <Button type="submit" variant="tonal" disabled={busy || (!url && !secret)}>Guardar</Button>
       </form>
     </Surface>
+    </SettingsSection>
   );
 }
 
 function Appearance() {
   const { theme, setTheme } = useTheme();
   return (
-    <Surface className="flex flex-wrap items-center gap-4 p-6">
-      <div className="flex-1"><p className="type-title-md">Apariencia</p><p className="type-body-md text-on-surface-variant">Solo cambia en este navegador.</p></div>
+    <SettingsSection title="Apariencia" description="Solo cambia en este navegador.">
       <ToggleGroup type="single" value={theme} onValueChange={(v) => v && setTheme(v as typeof theme)} className="rounded-full bg-surface-container p-[3px]" aria-label="Tema">
         {([["light", Sun, "Claro"], ["dark", Moon, "Oscuro"], ["system", Monitor, "Sistema"]] as const).map(([v, Icon, l]) => (
           <ToggleGroupItem key={v} value={v} className="h-8 gap-1.5 rounded-full px-3 text-[.82rem] text-on-surface-variant data-[state=on]:bg-secondary-container data-[state=on]:text-on-secondary-container"><Icon className="size-4" /> {l}</ToggleGroupItem>
         ))}
       </ToggleGroup>
-    </Surface>
+    </SettingsSection>
   );
 }
