@@ -1,13 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, CalendarDays, Check, Clock, Copy, ExternalLink, FlaskConical, Link2, Loader2, MessageCircle, MessageSquareText, MoreVertical, Plug, RefreshCw, Save, Scissors, Star, Trash2 } from "lucide-react";
+import { ArrowLeft, CalendarDays, Check, Clock, Copy, ExternalLink, FlaskConical, Link2, Loader2, MessageCircle, MessageSquareText, MoreVertical, Plug, RefreshCw, Scissors, Star, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { callFn, supabase, costEur, isOnboarded, type Service, type Tenant } from "@/lib/supabase";
 import { eur, fmtRelative, num } from "@/lib/format";
 import { useTenant, useTenantStats } from "@/hooks/use-data";
-import { PageHeader, ErrorState, ListSkeleton, Surface } from "@/components/page";
+import { ErrorState, ListSkeleton, Surface } from "@/components/page";
 import { ConnectionStatus, TenantStatus } from "@/components/status";
 import { Confirm } from "@/components/confirm";
 import { ServicesEditor, servicesValid } from "@/components/services-editor";
@@ -20,19 +20,25 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 
-const TABS = [
+// Una sola página que se recorre con scroll; el índice lateral sigue la sección visible.
+const SECTIONS = [
   { id: "servicios", label: "Servicios", icon: Scissors },
   { id: "horario", label: "Horario", icon: Clock },
   { id: "bot", label: "Cómo habla", icon: MessageSquareText },
-  { id: "probar", label: "Probar bot", icon: FlaskConical },
   { id: "conexiones", label: "Conexiones", icon: Plug },
 ] as const;
 
-// Cabecera de cada sección del contenido.
-function Section({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
+const TONES = ["cercano y amable", "directo y con humor", "cálido y profesional", "formal y educado"];
+
+type Draft = { services: Service[]; hours: WeekHours; name: string; tone: string; system_prompt: string; bot_pause_minutes: number };
+const draftOf = (t: Tenant): Draft => ({ services: t.services, hours: fromOpeningHours(t.opening_hours), name: t.name, tone: t.tone, system_prompt: t.system_prompt, bot_pause_minutes: t.bot_pause_minutes });
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+function Section({ id, title, description, children }: { id: string; title: string; description?: string; children: React.ReactNode }) {
   return (
-    <section>
+    <section id={id} data-section className="scroll-mt-6">
       <h2 className="type-title-lg">{title}</h2>
       {description && <p className="mt-1 mb-5 max-w-[70ch] type-body-md text-on-surface-variant">{description}</p>}
       {children}
@@ -40,42 +46,38 @@ function Section({ title, description, children }: { title: string; description?
   );
 }
 
-function useSaveTenant(id: string) {
-  const qc = useQueryClient();
-  return async (patch: Partial<Tenant>, okMsg: string) => {
-    const { error } = await supabase.from("tenants").update(patch).eq("id", id);
-    if (error) { toast.error(error.message); return false; }
-    toast.success(okMsg);
-    qc.invalidateQueries({ queryKey: ["tenant", id] });
-    qc.invalidateQueries({ queryKey: ["tenants"] });
-    return true;
-  };
+// Marca la sección visible dentro del contenedor con scroll (<main>).
+function useScrollSpy(ready: boolean) {
+  const [active, setActive] = useState<string>(SECTIONS[0].id);
+  useEffect(() => {
+    if (!ready) return;
+    const root = document.querySelector("main");
+    const els = [...document.querySelectorAll<HTMLElement>("[data-section]")];
+    if (!root || !els.length) return;
+    // La activa es la última cuyo título ya pasó el primer tercio; al final del todo, la última.
+    const pick = () => {
+      if (root.scrollTop + root.clientHeight >= root.scrollHeight - 4) return setActive(els.at(-1)!.id);
+      const line = root.getBoundingClientRect().top + root.clientHeight * 0.33;
+      setActive((els.filter((el) => el.getBoundingClientRect().top <= line).at(-1) ?? els[0]).id);
+    };
+    pick();
+    root.addEventListener("scroll", pick, { passive: true });
+    return () => root.removeEventListener("scroll", pick);
+  }, [ready]);
+  return [active, setActive] as const;
 }
 
-function SaveBar({ dirty, saving, onSave, onReset, disabled }: { dirty: boolean; saving: boolean; onSave: () => void; onReset: () => void; disabled?: boolean }) {
-  return (
-    <div className="mt-6 flex items-center gap-2">
-      <Button onClick={onSave} disabled={!dirty || saving || disabled}>{saving ? <Loader2 className="animate-spin" /> : <Save />} Guardar cambios</Button>
-      {dirty && <Button variant="ghost" onClick={onReset} disabled={saving}>Descartar</Button>}
-    </div>
-  );
-}
-
-// Columna lateral: uso del mes y estado de las conexiones.
-function Summary({ t, onConnections }: { t: Tenant; onConnections: () => void }) {
+function Summary({ t }: { t: Tenant }) {
   const s = useTenantStats().data?.[t.id];
   const stats = [
     { label: "Citas reservadas", value: s ? num(Number(s.bookings_month)) : "—" },
     { label: "Reseñas pedidas", value: s ? num(Number(s.reviews_sent_month)) : "—" },
     { label: "Coste del modelo", value: s ? eur(costEur(Number(s.tokens_in_month), Number(s.tokens_out_month))) : "—" },
   ];
-  const conns = [
-    { label: "WhatsApp", st: t.meta_token_status, hint: t.webhook_last_at ? `Último mensaje ${fmtRelative(t.webhook_last_at)}` : "Sin mensajes todavía" },
-    { label: "Google Calendar", st: t.google_token_status, hint: t.google_token_status === "error" ? "Hay que volver a conectarlo" : "Reserva en su calendario" },
-  ];
+  const dot = (st: Tenant["meta_token_status"]) => cn("mt-1.5 size-2 shrink-0 rounded-full", st === "ok" ? "bg-success" : st === "error" ? "bg-error" : "bg-outline");
   return (
-    <aside className="flex flex-col gap-4">
-      <div className="rounded-xl border border-outline-variant p-5">
+    <aside className="flex flex-col gap-6 rounded-xl border border-outline-variant p-5">
+      <div>
         <h3 className="mb-3 type-title-sm">Este mes</h3>
         <dl className="flex flex-col gap-2.5">
           {stats.map((x) => (
@@ -86,38 +88,75 @@ function Summary({ t, onConnections }: { t: Tenant; onConnections: () => void })
           ))}
         </dl>
       </div>
-      <div className="rounded-xl border border-outline-variant p-5">
+      <div className="border-t border-outline-variant pt-5">
         <h3 className="mb-3 type-title-sm">Conexiones</h3>
         <ul className="flex flex-col gap-3">
-          {conns.map((c) => (
-            <li key={c.label} className="flex items-start gap-2.5">
-              <span className={c.st === "ok" ? "mt-1.5 size-2 shrink-0 rounded-full bg-success" : c.st === "error" ? "mt-1.5 size-2 shrink-0 rounded-full bg-error" : "mt-1.5 size-2 shrink-0 rounded-full bg-outline"} />
-              <span className="min-w-0">
-                <span className={c.st === "error" ? "block type-body-md text-error" : "block type-body-md"}>{c.label}</span>
-                <span className="block type-body-sm text-on-surface-variant">{c.hint}</span>
-              </span>
-            </li>
-          ))}
+          <li className="flex items-start gap-2.5"><span className={dot(t.meta_token_status)} /><span><span className={cn("block type-body-md", t.meta_token_status === "error" && "text-error")}>WhatsApp</span><span className="block type-body-sm text-on-surface-variant">{t.webhook_last_at ? `Último mensaje ${fmtRelative(t.webhook_last_at)}` : "Sin mensajes todavía"}</span></span></li>
+          <li className="flex items-start gap-2.5"><span className={dot(t.google_token_status)} /><span><span className={cn("block type-body-md", t.google_token_status === "error" && "text-error")}>Google Calendar</span><span className="block type-body-sm text-on-surface-variant">{t.google_token_status === "error" ? "Hay que volver a conectarlo" : "Reserva en su calendario"}</span></span></li>
         </ul>
-        <button onClick={onConnections} className="mt-4 type-label-lg text-[var(--md-link)] hover:underline">Ver conexiones</button>
       </div>
     </aside>
   );
 }
 
 export default function TenantDetail() {
-  const { id = "", tab = "servicios" } = useParams();
+  const { id = "", tab } = useParams();
   const navigate = useNavigate();
-  const q = useTenant(id);
-  const save = useSaveTenant(id);
   const qc = useQueryClient();
-
-  if (q.isLoading) return <ListSkeleton rows={6} />;
-  if (q.error || !q.data) return <ErrorState error={q.error ?? new Error("No existe esta peluquería")} />;
+  const q = useTenant(id);
   const t = q.data;
-  if (!isOnboarded(t)) return <Navigate to={`/alta/${t.id}`} replace />;
 
-  const go = (key: string) => navigate(`/peluquerias/${t.id}/${key}`, { replace: true });
+  const base = useMemo(() => (t ? draftOf(t) : null), [t]);
+  const [draft, setDraft] = useState<Draft | null>(null);
+  // Si llegan datos nuevos (guardado, refetch), solo se reemplaza el borrador si no hay cambios a medias.
+  const prevBase = useRef<Draft | null>(null);
+  useEffect(() => {
+    if (!base) return;
+    setDraft((cur) => (!cur || same(cur, prevBase.current) ? base : cur));
+    prevBase.current = base;
+  }, [base]);
+  const [saving, setSaving] = useState(false);
+  const [testing, setTesting] = useState(tab === "probar");
+  const [active, setActive] = useScrollSpy(!!draft);
+  const jumped = useRef(false);
+
+  // Enlaces antiguos (/peluquerias/:id/horario) saltan a su sección.
+  useEffect(() => {
+    if (!draft || jumped.current || !tab || tab === "probar") return;
+    jumped.current = true;
+    document.getElementById(tab)?.scrollIntoView();
+  }, [draft, tab]);
+
+  if (q.isLoading || (t && !draft)) return <ListSkeleton rows={6} />;
+  if (q.error || !t) return <ErrorState error={q.error ?? new Error("No existe esta peluquería")} />;
+  if (!isOnboarded(t)) return <Navigate to={`/alta/${t.id}`} replace />;
+  const d = draft!;
+  const set = (p: Partial<Draft>) => setDraft({ ...d, ...p });
+
+  const changed = {
+    services: !same(d.services, base!.services),
+    hours: !same(d.hours, base!.hours),
+    bot: !same([d.name, d.tone, d.system_prompt, d.bot_pause_minutes], [base!.name, base!.tone, base!.system_prompt, base!.bot_pause_minutes]),
+  };
+  const dirty = changed.services || changed.hours || changed.bot;
+  const hoursProblem = hoursProblems(d.hours);
+  const problem = !servicesValid(d.services) ? "Revisa los servicios: todos necesitan nombre." : hoursProblem ? hoursProblem : !d.name.trim() || !d.tone.trim() ? "El bot necesita un nombre y un tono." : null;
+
+  const update = async (patch: Partial<Tenant>, ok: string) => {
+    const { error } = await supabase.from("tenants").update(patch).eq("id", t.id);
+    if (error) { toast.error(error.message); return false; }
+    toast.success(ok);
+    await qc.invalidateQueries({ queryKey: ["tenant", t.id] });
+    qc.invalidateQueries({ queryKey: ["tenants"] });
+    return true;
+  };
+  const saveAll = async () => {
+    const patch: Partial<Tenant> = {};
+    if (changed.services) patch.services = d.services.map((s) => ({ ...s, name: s.name.trim() }));
+    if (changed.hours) patch.opening_hours = toOpeningHours(d.hours);
+    if (changed.bot) Object.assign(patch, { name: d.name.trim(), tone: d.tone.trim(), system_prompt: d.system_prompt, bot_pause_minutes: d.bot_pause_minutes });
+    setSaving(true); await update(patch, "Cambios guardados"); setSaving(false);
+  };
   const remove = async () => {
     const { error } = await supabase.rpc("delete_tenant", { p_id: t.id });
     if (error) return toast.error(error.message);
@@ -125,136 +164,121 @@ export default function TenantDetail() {
     qc.invalidateQueries({ queryKey: ["tenants"] });
     navigate("/");
   };
+  const jump = (key: string) => { setActive(key); document.getElementById(key)?.scrollIntoView({ behavior: "smooth" }); };
 
   return (
-    <div>
-      <PageHeader
-        back={<Link to="/" className="mb-2 inline-flex items-center gap-1.5 text-[.85rem] text-[var(--md-link)]"><ArrowLeft className="size-4" /> Establecimientos</Link>}
-        title={<span className="flex flex-wrap items-center gap-3">{t.name} <TenantStatus t={t} /></span>}
-        description={t.address}
-        actions={
-          <>
-            <label className="flex h-10 items-center gap-3 rounded-full border border-outline-variant pr-2.5 pl-4">
-              <span className="type-label-lg">{t.panel_paused ? "Bot pausado" : "Bot activo"}</span>
-              <Switch checked={!t.panel_paused} onCheckedChange={(on) => save({ panel_paused: !on }, on ? "El bot vuelve a atender en este salón" : "Bot pausado en este salón: los mensajes se guardan sin respuesta")} aria-label="Bot activo en esta peluquería" />
-            </label>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="text-on-surface-variant" aria-label="Más acciones"><MoreVertical /></Button></DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <Confirm destructive title={`¿Eliminar ${t.name}?`} confirmLabel="Eliminar peluquería" onConfirm={remove}
-                  description="Se borran sus conversaciones, citas e integraciones de pelubot. No se toca su Google Calendar ni su WhatsApp, pero el bot dejará de responder."
-                  trigger={<DropdownMenuItem variant="destructive" onSelect={(e) => e.preventDefault()}><Trash2 /> Eliminar peluquería</DropdownMenuItem>} />
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </>
-        }
-      />
-
-      <div className="grid gap-6 lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-10 xl:grid-cols-[12rem_minmax(0,1fr)_17rem]">
-        <nav aria-label="Secciones" className="flex gap-1 overflow-x-auto [scrollbar-width:none] lg:sticky lg:top-0 lg:flex-col lg:self-start">
-          {TABS.map(({ id: key, label, icon: Icon }) => (
-            <button key={key} aria-current={tab === key ? "page" : undefined} onClick={() => go(key)}
-              className={cn("flex shrink-0 items-center gap-2.5 rounded-full px-3.5 py-2 text-left type-label-lg transition-colors",
-                tab === key ? "bg-secondary-container text-on-secondary-container" : "text-on-surface-variant hover:bg-surface-container hover:text-on-surface")}>
-              <Icon className="size-4" /> {label}
-            </button>
-          ))}
-        </nav>
+    <div className="pb-24">
+      {/* Cabecera */}
+      <Link to="/" className="mb-2 inline-flex items-center gap-1.5 text-[.85rem] text-[var(--md-link)]"><ArrowLeft className="size-4" /> Establecimientos</Link>
+      <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          {tab === "servicios" && <ServicesTab t={t} save={save} />}
-          {tab === "horario" && <HoursTab t={t} save={save} />}
-          {tab === "bot" && <BotTab t={t} save={save} />}
-          {tab === "probar" && <Section title="Probar bot" description="Simula una conversación como si fueras una clienta. No se envía nada por WhatsApp ni se reserva en el calendario real."><Sandbox tenantId={t.id} /></Section>}
-          {tab === "conexiones" && <ConnectionsTab t={t} />}
+          <h1 className="flex flex-wrap items-center gap-3 type-headline-md">{t.name} <TenantStatus t={t} /></h1>
+          <p className="mt-1 type-body-md text-on-surface-variant">{t.address}</p>
         </div>
-        <div className="max-xl:hidden"><Summary t={t} onConnections={() => go("conexiones")} /></div>
+        <div className="flex items-center gap-2">
+          <Button variant="tonal" onClick={() => setTesting(true)}><FlaskConical /> Probar bot</Button>
+          <label className="flex h-10 items-center gap-3 rounded-full border border-outline-variant pr-2.5 pl-4">
+            <span className="type-label-lg">{t.panel_paused ? "Bot pausado" : "Bot activo"}</span>
+            <Switch checked={!t.panel_paused} onCheckedChange={(on) => update({ panel_paused: !on }, on ? "El bot vuelve a atender en este salón" : "Bot pausado: los mensajes se guardan sin respuesta")} aria-label="Bot activo en esta peluquería" />
+          </label>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="text-on-surface-variant" aria-label="Más acciones"><MoreVertical /></Button></DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <Confirm destructive title={`¿Eliminar ${t.name}?`} confirmLabel="Eliminar peluquería" onConfirm={remove}
+                description="Se borran sus conversaciones, citas e integraciones de pelubot. No se toca su Google Calendar ni su WhatsApp, pero el bot dejará de responder."
+                trigger={<DropdownMenuItem variant="destructive" onSelect={(e) => e.preventDefault()}><Trash2 /> Eliminar peluquería</DropdownMenuItem>} />
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </div>
+
+      <div className="grid gap-6 lg:grid-cols-[11rem_minmax(0,1fr)] lg:gap-10 xl:grid-cols-[11rem_minmax(0,1fr)_17rem]">
+        {/* Índice */}
+        <nav aria-label="Secciones" className="sticky top-0 z-10 -mx-1 flex gap-1 overflow-x-auto bg-card px-1 py-1 [scrollbar-width:none] lg:flex-col lg:self-start">
+          {SECTIONS.map(({ id: key, label, icon: Icon }) => {
+            const mark = (key === "servicios" && changed.services) || (key === "horario" && changed.hours) || (key === "bot" && changed.bot);
+            return (
+              <button key={key} aria-current={active === key ? "true" : undefined} onClick={() => jump(key)}
+                className={cn("flex shrink-0 items-center gap-2.5 rounded-full px-3.5 py-2 text-left type-label-lg transition-colors",
+                  active === key ? "bg-secondary-container text-on-secondary-container" : "text-on-surface-variant hover:bg-surface-container hover:text-on-surface")}>
+                <Icon className="size-4" /> {label}
+                {mark && <span className="ml-auto size-1.5 rounded-full bg-primary" aria-label="con cambios" />}
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* Contenido */}
+        <div className="flex min-w-0 flex-col gap-12">
+          <Section id="servicios" title="Servicios" description="El bot solo reserva estos servicios y usa su duración para buscar huecos libres. Si un precio queda vacío, dirá que lo confirma el salón.">
+            <Surface className="p-6"><ServicesEditor value={d.services} onChange={(services) => set({ services })} /></Surface>
+          </Section>
+
+          <Section id="horario" title="Horario de apertura" description="Se importó de Google. El bot no propone huecos fuera de estos tramos aunque el calendario esté libre.">
+            <Surface className="p-6">
+              <HoursEditor value={d.hours} onChange={(hours) => set({ hours })} />
+              {hoursProblem && <p className="mt-3 type-body-md text-error">{hoursProblem}</p>}
+            </Surface>
+          </Section>
+
+          <Section id="bot" title="Cómo habla el bot" description="Se suma a las reglas fijas: no inventar precios, confirmar antes de reservar y pasar al dueño lo que no sepa.">
+            <Surface className="grid gap-5 p-6 sm:grid-cols-2">
+              <div>
+                <Label htmlFor="name" className="mb-2 block type-label-lg">Nombre con el que se presenta</Label>
+                <Input id="name" value={d.name} onChange={(e) => set({ name: e.target.value })} />
+              </div>
+              <div>
+                <Label className="mb-2 block type-label-lg">Tono</Label>
+                <Select value={TONES.includes(d.tone) ? d.tone : "__custom"} onValueChange={(x) => set({ tone: x === "__custom" ? "" : x })}>
+                  <SelectTrigger className="h-10 w-full"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {TONES.map((x) => <SelectItem key={x} value={x}>{x[0].toUpperCase() + x.slice(1)}</SelectItem>)}
+                    <SelectItem value="__custom">Otro…</SelectItem>
+                  </SelectContent>
+                </Select>
+                {!TONES.includes(d.tone) && <Input className="mt-2" value={d.tone} onChange={(e) => set({ tone: e.target.value })} placeholder="Describe el tono, p. ej. «juvenil, con emojis»" />}
+              </div>
+              <div className="sm:col-span-2">
+                <Label htmlFor="prompt" className="mb-2 block type-label-lg">Instrucciones propias del salón</Label>
+                <Textarea id="prompt" rows={4} value={d.system_prompt} onChange={(e) => set({ system_prompt: e.target.value })}
+                  placeholder="Ej.: Los sábados no hacemos mechas. Si preguntan por novias, pasa la conversación al dueño." />
+              </div>
+              <div className="sm:col-span-2">
+                <Label className="mb-2 block type-label-lg">Cuando el dueño escribe desde su móvil, el bot se calla durante</Label>
+                <Select value={String(d.bot_pause_minutes)} onValueChange={(x) => set({ bot_pause_minutes: Number(x) })}>
+                  <SelectTrigger className="h-10 w-56"><SelectValue /></SelectTrigger>
+                  <SelectContent>{[...new Set([15, 30, 60, 120, 240, 480, d.bot_pause_minutes])].sort((a, b) => a - b).map((m) => <SelectItem key={m} value={String(m)}>{m < 60 ? `${m} minutos` : m === 60 ? "1 hora" : `${m / 60} horas`}</SelectItem>)}</SelectContent>
+                </Select>
+              </div>
+            </Surface>
+          </Section>
+
+          <ConnectionsSection t={t} />
+        </div>
+
+        <div className="max-xl:hidden xl:sticky xl:top-0 xl:self-start"><Summary t={t} /></div>
+      </div>
+
+      {/* Barra de guardado: aparece solo con cambios, para todas las secciones a la vez */}
+      <div className={cn("pointer-events-none sticky bottom-4 z-20 mt-6 flex justify-center transition-all duration-200", dirty ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0")} aria-hidden={!dirty}>
+        <div className="pointer-events-auto flex items-center gap-3 rounded-full bg-on-surface py-2 pr-2 pl-5 text-surface">
+          <span className="type-body-md">{problem ?? "Tienes cambios sin guardar"}</span>
+          <Button variant="ghost" size="sm" className="text-surface hover:bg-surface/10 hover:text-surface" onClick={() => setDraft(base)} disabled={saving} tabIndex={dirty ? 0 : -1}>Descartar</Button>
+          <Button size="sm" onClick={saveAll} disabled={saving || !!problem} tabIndex={dirty ? 0 : -1}>{saving ? <Loader2 className="animate-spin" /> : <Check />} Guardar</Button>
+        </div>
+      </div>
+
+      {/* Probar bot sin salir de la página */}
+      <Sheet open={testing} onOpenChange={setTesting}>
+        <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-lg">
+          <SheetHeader className="border-b border-outline-variant px-5 py-4">
+            <SheetTitle>Probar bot</SheetTitle>
+            <SheetDescription className="sr-only">Conversación de prueba con el bot del salón.</SheetDescription>
+          </SheetHeader>
+          <Sandbox tenantId={t.id} className="h-auto min-h-0 flex-1 rounded-none border-0" />
+        </SheetContent>
+      </Sheet>
     </div>
-  );
-}
-
-type SaveFn = ReturnType<typeof useSaveTenant>;
-
-function ServicesTab({ t, save }: { t: Tenant; save: SaveFn }) {
-  const [v, setV] = useState<Service[]>(t.services);
-  const [saving, setSaving] = useState(false);
-  useEffect(() => setV(t.services), [t.services]);
-  const dirty = JSON.stringify(v) !== JSON.stringify(t.services);
-  return (
-    <Section title="Servicios" description="El bot solo reserva estos servicios y usa su duración para buscar huecos libres. Si un precio queda vacío, dirá que lo confirma el salón.">
-    <Surface className="p-6">
-      <ServicesEditor value={v} onChange={setV} />
-      <SaveBar dirty={dirty} saving={saving} disabled={!servicesValid(v)} onReset={() => setV(t.services)}
-        onSave={async () => { setSaving(true); await save({ services: v.map((s) => ({ ...s, name: s.name.trim() })) }, "Servicios guardados"); setSaving(false); }} />
-    </Surface>
-    </Section>
-  );
-}
-
-function HoursTab({ t, save }: { t: Tenant; save: SaveFn }) {
-  const initial = fromOpeningHours(t.opening_hours);
-  const [v, setV] = useState<WeekHours>(initial);
-  const [saving, setSaving] = useState(false);
-  useEffect(() => setV(fromOpeningHours(t.opening_hours)), [t.opening_hours]);
-  const dirty = JSON.stringify(v) !== JSON.stringify(initial);
-  const problem = hoursProblems(v);
-  return (
-    <Section title="Horario de apertura" description="Se importó de Google. El bot no propone huecos fuera de estos tramos aunque el calendario esté libre.">
-    <Surface className="p-6">
-      <HoursEditor value={v} onChange={setV} />
-      {problem && <p className="mt-3 type-body-md text-error">{problem}</p>}
-      <SaveBar dirty={dirty} saving={saving} disabled={!!problem} onReset={() => setV(initial)}
-        onSave={async () => { setSaving(true); await save({ opening_hours: toOpeningHours(v) }, "Horario guardado"); setSaving(false); }} />
-    </Surface>
-    </Section>
-  );
-}
-
-const TONES = ["cercano y amable", "directo y con humor", "cálido y profesional", "formal y educado"];
-
-function BotTab({ t, save }: { t: Tenant; save: SaveFn }) {
-  const init = { tone: t.tone, system_prompt: t.system_prompt, bot_pause_minutes: t.bot_pause_minutes, name: t.name };
-  const [v, setV] = useState(init);
-  const [saving, setSaving] = useState(false);
-  useEffect(() => setV({ tone: t.tone, system_prompt: t.system_prompt, bot_pause_minutes: t.bot_pause_minutes, name: t.name }), [t]);
-  const dirty = JSON.stringify(v) !== JSON.stringify(init);
-  return (
-    <Section title="Cómo habla el bot" description="Se suma a las reglas fijas: no inventar precios, confirmar antes de reservar y pasar al dueño lo que no sepa.">
-    <Surface className="p-6">
-      <div className="grid gap-5 sm:grid-cols-2">
-        <div>
-          <Label htmlFor="name" className="mb-2 block type-label-lg">Nombre con el que se presenta</Label>
-          <Input id="name" value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} />
-        </div>
-        <div>
-          <Label className="mb-2 block type-label-lg">Tono</Label>
-          <Select value={TONES.includes(v.tone) ? v.tone : "__custom"} onValueChange={(x) => setV({ ...v, tone: x === "__custom" ? "" : x })}>
-            <SelectTrigger className="h-10 w-full"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              {TONES.map((x) => <SelectItem key={x} value={x} className="first-letter:uppercase">{x[0].toUpperCase() + x.slice(1)}</SelectItem>)}
-              <SelectItem value="__custom">Otro…</SelectItem>
-            </SelectContent>
-          </Select>
-          {!TONES.includes(v.tone) && <Input className="mt-2" value={v.tone} onChange={(e) => setV({ ...v, tone: e.target.value })} placeholder="Describe el tono, p. ej. «juvenil, con emojis»" />}
-        </div>
-        <div className="sm:col-span-2">
-          <Label htmlFor="prompt" className="mb-2 block type-label-lg">Instrucciones propias del salón</Label>
-          <Textarea id="prompt" rows={6} value={v.system_prompt} onChange={(e) => setV({ ...v, system_prompt: e.target.value })}
-            placeholder="Ej.: Los sábados no hacemos mechas. Si preguntan por novias, pasa la conversación al dueño." />
-        </div>
-        <div className="sm:col-span-2">
-          <Label className="mb-2 block type-label-lg">Cuando el dueño escribe desde su móvil, el bot se calla durante</Label>
-          <Select value={String(v.bot_pause_minutes)} onValueChange={(x) => setV({ ...v, bot_pause_minutes: Number(x) })}>
-            <SelectTrigger className="h-10 w-56"><SelectValue /></SelectTrigger>
-            <SelectContent>{[...new Set([15, 30, 60, 120, 240, 480, v.bot_pause_minutes])].sort((a, b) => a - b).map((m) => <SelectItem key={m} value={String(m)}>{m < 60 ? `${m} minutos` : m === 60 ? "1 hora" : `${m / 60} horas`}</SelectItem>)}</SelectContent>
-          </Select>
-          <p className="mt-2 type-body-sm text-on-surface-variant">Cuenta desde el último mensaje del dueño en esa conversación.</p>
-        </div>
-      </div>
-      <SaveBar dirty={dirty} saving={saving} disabled={!v.name.trim() || !v.tone.trim()} onReset={() => setV(init)}
-        onSave={async () => { setSaving(true); await save({ ...v, name: v.name.trim(), tone: v.tone.trim() }, "Ajustes del bot guardados"); setSaving(false); }} />
-    </Surface>
-    </Section>
   );
 }
 
@@ -268,7 +292,7 @@ function CopyField({ value, label }: { value: string; label: string }) {
   );
 }
 
-function ConnectionsTab({ t }: { t: Tenant }) {
+function ConnectionsSection({ t }: { t: Tenant }) {
   const qc = useQueryClient();
   const [checking, setChecking] = useState(false);
   const [link, setLink] = useState<string | null>(null);
@@ -287,7 +311,7 @@ function ConnectionsTab({ t }: { t: Tenant }) {
   };
 
   return (
-    <Section title="Conexiones" description="El estado se actualiza cada vez que el bot las usa.">
+    <Section id="conexiones" title="Conexiones" description="El estado se actualiza cada vez que el bot las usa.">
     <div className="grid gap-4 2xl:grid-cols-2">
       <Surface className="flex flex-col gap-4 p-6">
         <div className="flex items-center gap-3">

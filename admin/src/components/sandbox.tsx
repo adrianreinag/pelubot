@@ -18,7 +18,7 @@ const SILENCE: Record<string, string> = {
 };
 
 // Simulador: escribe como clienta (o como dueño) y mira qué responde el bot con la configuración real del salón.
-export function Sandbox({ tenantId }: { tenantId: string }) {
+export function Sandbox({ tenantId, className }: { tenantId: string; className?: string }) {
   const qc = useQueryClient();
   const [text, setText] = useState("");
   const [as, setAs] = useState<"customer" | "owner">("customer");
@@ -66,7 +66,7 @@ export function Sandbox({ tenantId }: { tenantId: string }) {
 
   const msgs = thread.data ?? [];
   return (
-    <div className="flex h-[min(70dvh,640px)] flex-col overflow-hidden rounded-xl border border-outline-variant bg-card">
+    <div className={cn("flex h-[min(70dvh,640px)] flex-col overflow-hidden rounded-xl border border-outline-variant bg-card", className)}>
       <div className="flex items-center gap-3 border-b border-outline-variant px-4 py-3">
         <p className="flex-1 type-body-sm text-on-surface-variant">Usa los servicios, el horario y el calendario reales del salón. No envía WhatsApp ni crea eventos en Google; las citas de prueba bloquean el hueco hasta que borres la conversación.</p>
         <Button variant="ghost" size="sm" onClick={reset} disabled={!convId || busy}><RotateCcw /> Empezar de nuevo</Button>
