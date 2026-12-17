@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 // Lunes primero (Google usa 0 = domingo).
-const DAYS = [{ d: 1, n: "Lunes" }, { d: 2, n: "Martes" }, { d: 3, n: "Miércoles" }, { d: 4, n: "Jueves" }, { d: 5, n: "Viernes" }, { d: 6, n: "Sábado" }, { d: 0, n: "Domingo" }];
+export const DAYS = [{ d: 1, n: "Lunes" }, { d: 2, n: "Martes" }, { d: 3, n: "Miércoles" }, { d: 4, n: "Jueves" }, { d: 5, n: "Viernes" }, { d: 6, n: "Sábado" }, { d: 0, n: "Domingo" }];
 type Range = { from: string; to: string };
 export type WeekHours = Record<number, Range[]>;
 
