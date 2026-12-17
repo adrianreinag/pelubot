@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 
-export const supabase = createClient(import.meta.env.VITE_SUPABASE_URL ?? "http://127.0.0.1:54321", import.meta.env.VITE_SUPABASE_ANON_KEY ?? "");
+export const supabase = createClient(import.meta.env.VITE_SUPABASE_URL ?? "http://127.0.0.1:54421", import.meta.env.VITE_SUPABASE_ANON_KEY ?? "");
 
 export async function callFn<T = Record<string, unknown>>(name: string, body: Record<string, unknown>, path = ""): Promise<T> {
   const { data, error } = await supabase.functions.invoke(path ? `${name}/${path}` : name, { body });

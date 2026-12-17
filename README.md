@@ -18,7 +18,7 @@ npx supabase functions serve --env-file supabase/functions/.env --no-verify-jwt
 cd admin && cp .env.example .env.local && npm install && npm run dev
 node --test supabase/functions/_shared/shared.test.ts   # tests (Node >= 22.18)
 ```
-En local, el magic link llega a Mailpit (http://127.0.0.1:54324). El email del admin local es `admin@example.com` (seed).
+En local, el magic link llega a Mailpit (http://127.0.0.1:54424). El email del admin local es `admin@example.com` (seed).
 
 ## Despliegue (cuando decidas el proyecto de Supabase)
 ```bash
