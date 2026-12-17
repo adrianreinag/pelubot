@@ -38,7 +38,6 @@ export function ServicesEditor({ value, onChange }: { value: Service[]; onChange
       <div>
         <Button variant="ghost" className="-ml-2" onClick={() => onChange([...value, { name: "", duration_min: 30, price_eur: null }])}><Plus /> Añadir servicio</Button>
       </div>
-      <p className="type-body-sm text-on-surface-variant">Si dejas el precio vacío, el bot dirá que el precio lo confirma el salón en vez de inventarlo.</p>
     </div>
   );
 }
