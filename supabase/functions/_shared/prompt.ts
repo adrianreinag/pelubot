@@ -1,4 +1,4 @@
-import { localParts } from "./tz.ts";
+import { localParts, localYmd } from "./tz.ts";
 
 export interface Service { name: string; duration_min: number; price_eur?: number | null }
 
@@ -13,7 +13,7 @@ export function buildSystemPrompt(t: {
 }): string {
   const hours = t.opening_hours?.weekdayDescriptions?.join("\n") ?? "(horario no configurado)";
   return `Eres el asistente de WhatsApp de la peluquería "${t.name}". Hablas en español, con tono ${t.tone}, mensajes cortos (1-3 frases), sin listas largas.
-Ahora mismo es ${localParts(t.now, t.timezone)} (zona ${t.timezone}).
+Ahora mismo es ${localParts(t.now, t.timezone)} de ${localYmd(t.now, t.timezone).slice(0, 4)} (hoy es ${localYmd(t.now, t.timezone)}, zona ${t.timezone}). Usa siempre este año al calcular fechas.
 ${t.address ? `Dirección: ${t.address}` : ""}
 Horario:
 ${hours}

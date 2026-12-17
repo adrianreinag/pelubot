@@ -6,7 +6,7 @@ Diseño completo: documento «Bot de WhatsApp para citas de peluquerías». Plan
 
 ## Estructura
 - `supabase/migrations/` esquema (5 tablas + extras), RLS, `pg_cron`, enlaces de alta.
-- `supabase/functions/` `whatsapp-webhook`, `google-oauth`, `meta-signup`, `places-lookup`, `send-reviews`, `tenant-health`, `bot-sandbox` (simulador para probar el bot desde el panel), `admin-bookings` (sin uso en el panel actual) y `_shared/` (lógica pura con tests).
+- `supabase/functions/` `whatsapp-webhook`, `google-oauth`, `meta-signup`, `places-lookup`, `send-reviews`, `tenant-health`, `bot-sandbox` (simulador para probar el bot desde el panel), `admin-users` (alta de administradores con contraseña), `admin-bookings` (sin uso en el panel actual) y `_shared/` (lógica pura con tests).
 - `admin/` panel de configuración (React + Vite + shadcn/ui + lucide). Solo configura: Establecimientos (estado, conexiones, citas/reseñas/coste del mes, pausa por salón y global), Alta rápida en 3 pasos, ficha de cada salón (servicios, horario, bot, probar bot, conexiones) y Ajustes. No muestra chats ni citas: esos datos siguen en la base de datos.
 
 ## Desarrollo local
@@ -18,7 +18,7 @@ npx supabase functions serve --env-file supabase/functions/.env --no-verify-jwt
 cd admin && cp .env.example .env.local && npm install && npm run dev   # http://127.0.0.1:5173
 node --test supabase/functions/_shared/shared.test.ts   # tests (Node >= 22.18)
 ```
-En local (API en el puerto 54421, Studio en 54423), el magic link llega a Mailpit (http://127.0.0.1:54424). El email del admin local es `admin@example.com` (seed).
+En local (API en el puerto 54421, Studio en 54423) se entra con `admin@example.com` / `pelubot-local` (seed). El registro público está cerrado: los administradores se crean desde Ajustes.
 
 ## Despliegue (cuando decidas el proyecto de Supabase)
 ```bash
@@ -26,9 +26,9 @@ npx supabase link --project-ref <ref>
 npx supabase db push
 npx supabase secrets set --env-file supabase/functions/.env
 npx supabase functions deploy whatsapp-webhook send-reviews google-oauth meta-signup --no-verify-jwt
-npx supabase functions deploy places-lookup tenant-health bot-sandbox
+npx supabase functions deploy places-lookup tenant-health bot-sandbox admin-users
 ```
-Después, en SQL: `insert into admin_users(email) values ('tu@email.com');` y configura el cron:
+Después crea el primer administrador: en el dashboard, Authentication → Add user (email + contraseña, marcando *Auto Confirm*), y en SQL `insert into admin_users(email) values ('tu@email.com');`. El resto se añaden desde Ajustes. En Authentication → Sign In / Providers desactiva *Allow new users to sign up* y configura el cron:
 ```sql
 update app_settings set value = '"https://<ref>.supabase.co/functions/v1"' where key = 'functions_url';
 update app_settings set value = '"<mismo CRON_SECRET>"' where key = 'cron_secret';

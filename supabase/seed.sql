@@ -141,3 +141,15 @@ begin
       1900 + d * 37, 40 + d, 1940 + d * 38, now() - make_interval(days => d + 1, hours => d) + interval '20 seconds', 'wamid.demo.o' || d || 'b');
   end loop;
 end $$;
+
+-- Usuario local para entrar al panel: admin@example.com / pelubot-local (solo desarrollo).
+insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, created_at, updated_at,
+  raw_app_meta_data, raw_user_meta_data, confirmation_token, recovery_token, email_change, email_change_token_new)
+values ('00000000-0000-0000-0000-000000000000', 'aaaaaaaa-0000-4000-8000-000000000001', 'authenticated', 'authenticated',
+  'admin@example.com', crypt('pelubot-local', gen_salt('bf')), now(), now(), now(),
+  '{"provider":"email","providers":["email"]}', '{}', '', '', '', '')
+on conflict do nothing;
+insert into auth.identities (id, user_id, provider_id, identity_data, provider, created_at, updated_at, last_sign_in_at)
+values (gen_random_uuid(), 'aaaaaaaa-0000-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000001',
+  '{"sub":"aaaaaaaa-0000-4000-8000-000000000001","email":"admin@example.com","email_verified":true}', 'email', now(), now(), now())
+on conflict do nothing;

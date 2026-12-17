@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Loader2, MailCheck } from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,12 +8,15 @@ import { BrandMark } from "@/components/app-shell";
 
 export default function Login() {
   const [email, setEmail] = useState("");
-  const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
+  const [password, setPassword] = useState("");
+  const [show, setShow] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const submit = async (e: React.FormEvent) => {
-    e.preventDefault(); setErr(""); setState("sending");
-    const { error } = await supabase.auth.signInWithOtp({ email: email.trim().toLowerCase(), options: { emailRedirectTo: window.location.origin } });
-    if (error) { setErr(error.message); setState("idle"); } else setState("sent");
+    e.preventDefault(); setErr(""); setBusy(true);
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
+    setBusy(false);
+    if (error) setErr(/invalid login credentials/i.test(error.message) ? "Email o contraseña incorrectos." : error.message);
   };
   return (
     <div className="grid min-h-dvh bg-surface lg:grid-cols-[1fr_1.1fr]">
@@ -27,23 +30,17 @@ export default function Login() {
       </div>
       <div className="grid place-items-center p-6">
         <form onSubmit={submit} className="w-full max-w-sm">
-          {state === "sent" ? (
-            <div className="flex flex-col items-start gap-3">
-              <span className="grid size-12 place-items-center rounded-xl bg-primary-container text-on-primary-container"><MailCheck className="size-5" /></span>
-              <h1 className="type-headline-sm">Revisa tu correo</h1>
-              <p className="type-body-md text-on-surface-variant">Hemos enviado un enlace de acceso a <strong className="text-on-surface">{email}</strong>. Caduca en una hora.</p>
-              <Button type="button" variant="ghost" className="-ml-3" onClick={() => setState("idle")}>Usar otro email</Button>
-            </div>
-          ) : (
-            <>
-              <h1 className="type-headline-sm">Entrar</h1>
-              <p className="mt-1 type-body-md text-on-surface-variant">Te enviamos un enlace al correo; no hace falta contraseña.</p>
-              <Label htmlFor="email" className="mt-8 mb-2 block type-label-lg">Email</Label>
-              <Input id="email" type="email" autoComplete="email" required autoFocus value={email} onChange={(e) => setEmail(e.target.value)} placeholder="tu@email.com" />
-              {err && <p className="mt-2 type-body-md text-error">{err}</p>}
-              <Button type="submit" className="mt-6 w-full" disabled={state === "sending"}>{state === "sending" && <Loader2 className="animate-spin" />}Enviar enlace de acceso</Button>
-            </>
-          )}
+          <h1 className="type-headline-sm">Entrar</h1>
+          <Label htmlFor="email" className="mt-8 mb-2 block type-label-lg">Email</Label>
+          <Input id="email" type="email" autoComplete="username" required autoFocus value={email} onChange={(e) => setEmail(e.target.value)} placeholder="tu@email.com" />
+          <Label htmlFor="password" className="mt-4 mb-2 block type-label-lg">Contraseña</Label>
+          <div className="relative">
+            <Input id="password" type={show ? "text" : "password"} autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} className="pr-11" />
+            <Button type="button" variant="ghost" size="icon-sm" className="absolute top-1/2 right-1.5 -translate-y-1/2 text-on-surface-variant" onClick={() => setShow(!show)} aria-label={show ? "Ocultar contraseña" : "Mostrar contraseña"}>{show ? <EyeOff /> : <Eye />}</Button>
+          </div>
+          {err && <p className="mt-3 type-body-md text-error" role="alert">{err}</p>}
+          <Button type="submit" className="mt-6 w-full" disabled={busy}>{busy && <Loader2 className="animate-spin" />}Entrar</Button>
+          <p className="mt-4 type-body-sm text-on-surface-variant">¿Olvidaste la contraseña? Pide a otro administrador que te ponga una nueva desde Ajustes.</p>
         </form>
       </div>
     </div>
