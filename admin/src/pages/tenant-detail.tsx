@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Check, Copy, ExternalLink, FlaskConical, Link2, Loader2, MoreVertical, Pencil, RefreshCw, Trash2 } from "lucide-react";
+import { ArrowLeft, CalendarDays, Check, Clock, Copy, ExternalLink, FlaskConical, Link2, Loader2, MessageCircle, MessageSquareText, MoreVertical, Pencil, RefreshCw, Scissors, Star, Trash2, TrendingUp } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { callFn, supabase, costEur, isOnboarded, type Service, type Tenant } from "@/lib/supabase";
@@ -84,44 +84,40 @@ export default function TenantDetail() {
         </div>
       </header>
 
-      <Stats t={t} />
+      {/* 1. ¿Funciona? Estado de lo que el bot necesita, con la acción para arreglarlo a mano. */}
+      <Health t={t} />
 
-      <div className="grid gap-5 lg:grid-cols-2">
-        <Card title="Servicios" count={t.services.length} onEdit={() => setEditing("servicios")}>
+      {/* 2. ¿Qué sabe el bot? La configuración que usa para contestar, de un vistazo. */}
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+        <Card icon={Scissors} title="Servicios" meta={`${t.services.length} servicios`} onEdit={() => setEditing("servicios")}>
           <ul className="divide-y divide-outline-variant">
             {t.services.map((s) => (
-              <li key={s.name} className="flex items-baseline gap-4 py-2.5 type-body-md">
+              <li key={s.name} className="flex items-center gap-4 py-2.5 type-body-md">
                 <span className="min-w-0 flex-1 truncate">{s.name}</span>
-                <span className="w-20 text-right text-on-surface-variant tabular-nums">{fmtDuration(s.duration_min)}</span>
-                <span className="w-16 text-right tabular-nums">{s.price_eur == null ? <span className="text-on-surface-variant">—</span> : eur(s.price_eur, 0)}</span>
+                <span className="rounded-full bg-surface-container px-2.5 py-0.5 type-body-sm text-on-surface-variant tabular-nums">{fmtDuration(s.duration_min)}</span>
+                <span className="w-14 text-right font-[560] tabular-nums">{s.price_eur == null ? <span className="font-normal text-on-surface-variant">—</span> : eur(s.price_eur, 0)}</span>
               </li>
             ))}
           </ul>
         </Card>
 
-        <Card title="Horario" onEdit={() => setEditing("horario")}>
-          <ul className="divide-y divide-outline-variant">
-            {DAYS.map(({ d, n }) => (
-              <li key={d} className="flex items-baseline justify-between gap-4 py-2.5 type-body-md">
-                <span>{n}</span>
-                <span className={cn("tabular-nums", !hours[d].length && "text-on-surface-variant")}>{hours[d].length ? hours[d].map((r) => `${r.from} – ${r.to}`).join(", ") : "Cerrado"}</span>
-              </li>
-            ))}
-          </ul>
+        <Card icon={Clock} title="Horario" meta={openSummary(hours)} onEdit={() => setEditing("horario")}>
+          <WeekBars hours={hours} />
         </Card>
 
-        <Card title="Cómo habla el bot" onEdit={() => setEditing("bot")}>
-          <dl className="grid gap-4 type-body-md">
-            <div className="grid grid-cols-2 gap-4">
-              <Field label="Se presenta como">{t.name}</Field>
-              <Field label="Tono"><span className="inline-block first-letter:uppercase">{t.tone}</span></Field>
+        <Card icon={MessageSquareText} title="Cómo habla el bot" onEdit={() => setEditing("bot")} className="xl:col-span-2">
+          <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+            <div className="rounded-2xl bg-surface-container-low p-4">
+              <p className="mb-2 type-body-sm text-on-surface-variant">Ejemplo de saludo</p>
+              <p className="w-fit max-w-[90%] rounded-2xl rounded-bl-md bg-card px-3.5 py-2 type-body-md">¡Hola! Soy el asistente de {t.name}. ¿Quieres reservar cita? Dime qué servicio y qué día te viene bien.</p>
             </div>
-            <Field label="Instrucciones del salón">{t.system_prompt ? <span className="line-clamp-3">{t.system_prompt}</span> : <span className="text-on-surface-variant">Ninguna</span>}</Field>
-            <Field label="Si escribe el dueño, se calla">{pauseLabel(t.bot_pause_minutes)}</Field>
-          </dl>
+            <dl className="grid content-start gap-4 type-body-md sm:grid-cols-2">
+              <Field label="Tono"><span className="inline-block first-letter:uppercase">{t.tone}</span></Field>
+              <Field label="Si escribe el dueño, se calla">{pauseLabel(t.bot_pause_minutes)}</Field>
+              <div className="sm:col-span-2"><Field label="Instrucciones del salón">{t.system_prompt ? <span className="line-clamp-2">{t.system_prompt}</span> : <span className="text-on-surface-variant">Ninguna</span>}</Field></div>
+            </dl>
+          </div>
         </Card>
-
-        <Connections t={t} />
       </div>
 
       <ServicesSheet open={editing === "servicios"} t={t} save={save} onClose={close} />
@@ -140,33 +136,50 @@ export default function TenantDetail() {
   );
 }
 
-function Stats({ t }: { t: Tenant }) {
-  const s = useTenantStats().data?.[t.id];
-  const items = [
-    { label: "Citas este mes", value: s ? num(Number(s.bookings_month)) : "—" },
-    { label: "Reseñas pedidas", value: s ? num(Number(s.reviews_sent_month)) : "—" },
-    { label: "Coste del modelo", value: s ? eur(costEur(Number(s.tokens_in_month), Number(s.tokens_out_month))) : "—" },
-    { label: "Último mensaje", value: t.webhook_last_at ? fmtRelative(t.webhook_last_at) : "Ninguno" },
-  ];
+// Horario como barras sobre la jornada: los huecos y los días cerrados se ven sin leer.
+const DAY_START = 8 * 60, DAY_END = 22 * 60;
+const toMin = (h: string) => { const [a, b] = h.split(":").map(Number); return a * 60 + b; };
+const pct = (m: number) => `${((Math.min(Math.max(m, DAY_START), DAY_END) - DAY_START) / (DAY_END - DAY_START)) * 100}%`;
+
+function openSummary(w: WeekHours) {
+  const open = DAYS.filter(({ d }) => w[d].length).length;
+  return open === 7 ? "Abre todos los días" : `Abre ${open} días`;
+}
+
+function WeekBars({ hours }: { hours: WeekHours }) {
   return (
-    <dl className="my-8 grid grid-cols-2 gap-y-5 rounded-xl border border-outline-variant py-5 md:grid-cols-4">
-      {items.map((i, n) => (
-        <div key={i.label} className={cn("px-6", n > 0 && "md:border-l md:border-outline-variant", n % 2 === 1 && "max-md:border-l max-md:border-outline-variant")}>
-          <dt className="type-body-sm text-on-surface-variant">{i.label}</dt>
-          <dd className="mt-1 text-[1.35rem] leading-tight font-[600] tracking-[-0.03em] tabular-nums">{i.value}</dd>
-        </div>
-      ))}
-    </dl>
+    <div className="grid gap-2">
+      {DAYS.map(({ d, n }) => {
+        const rs = hours[d];
+        return (
+          <div key={d} className="grid grid-cols-[5.5rem_minmax(0,1fr)_11.5rem] items-center gap-3">
+            <span className="type-body-md">{n}</span>
+            <div className="relative h-5 rounded-full bg-surface-container-low">
+              {rs.map((r) => <span key={r.from} className="absolute inset-y-0 rounded-full bg-primary/85" style={{ left: pct(toMin(r.from)), right: `calc(100% - ${pct(toMin(r.to))})` }} title={`${r.from} – ${r.to}`} />)}
+            </div>
+            <span className={cn("text-right type-body-sm whitespace-nowrap tabular-nums", rs.length ? "text-on-surface-variant" : "text-on-surface-variant/70")}>{rs.length ? rs.map((r) => `${r.from}–${r.to}`).join(" · ") : "Cerrado"}</span>
+          </div>
+        );
+      })}
+      <div className="grid grid-cols-[5.5rem_minmax(0,1fr)_11.5rem] gap-3 type-body-sm text-on-surface-variant/80">
+        <span />
+        <div className="relative h-4 tabular-nums">{[8, 12, 16, 20].map((h) => <span key={h} className="absolute -translate-x-1/2 first:translate-x-0" style={{ left: pct(h * 60) }}>{h}:00</span>)}</div>
+        <span />
+      </div>
+    </div>
   );
 }
 
-function Card({ title, count, action, onEdit, children }: { title: string; count?: number; action?: React.ReactNode; onEdit?: () => void; children: React.ReactNode }) {
+function Card({ icon: Icon, title, meta, onEdit, className, children }: { icon: React.ElementType; title: string; meta?: string; onEdit?: () => void; className?: string; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col rounded-xl border border-outline-variant p-5">
-      <div className="mb-3 flex items-center gap-2">
-        <h2 className="type-title-md">{title}</h2>
-        {count !== undefined && <span className="type-body-sm text-on-surface-variant">{count}</span>}
-        <div className="ml-auto">{action}{onEdit && <Button variant="ghost" size="sm" className="text-on-surface-variant" onClick={onEdit}><Pencil /> Editar</Button>}</div>
+    <section className={cn("flex flex-col rounded-2xl border border-outline-variant p-5", className)}>
+      <div className="mb-4 flex items-center gap-3">
+        <span className="grid size-9 place-items-center rounded-xl bg-primary-container text-on-primary-container"><Icon className="size-[18px]" /></span>
+        <div className="min-w-0 flex-1">
+          <h2 className="type-title-md">{title}</h2>
+          {meta && <p className="type-body-sm text-on-surface-variant">{meta}</p>}
+        </div>
+        {onEdit && <Button variant="outline" size="sm" onClick={onEdit}><Pencil /> Editar</Button>}
       </div>
       {children}
     </section>
@@ -274,8 +287,10 @@ function CopyButton({ value, label }: { value: string; label: string }) {
   return <Button variant="ghost" size="icon-sm" className="text-on-surface-variant" aria-label={`Copiar ${label}`} onClick={async () => { await navigator.clipboard.writeText(value); setOk(true); setTimeout(() => setOk(false), 1500); }}>{ok ? <Check /> : <Copy />}</Button>;
 }
 
-function Connections({ t }: { t: Tenant }) {
+// Fila de estado: lo primero que mira el administrador. Cada pieza dice si va bien y cómo arreglarla.
+function Health({ t }: { t: Tenant }) {
   const qc = useQueryClient();
+  const st = useTenantStats().data?.[t.id];
   const [busy, setBusy] = useState<string | null>(null);
   const [link, setLink] = useState<string | null>(null);
 
@@ -285,7 +300,7 @@ function Connections({ t }: { t: Tenant }) {
       const r = await callFn<{ results: { meta?: string; google?: string }[] }>("tenant-health", { tenant_id: t.id });
       const x = r.results[0] ?? {};
       if (x.meta === "error" || x.google === "error") toast.error("Hay una conexión que no funciona");
-      else toast.success("Conexiones comprobadas");
+      else toast.success("Todo conectado");
       qc.invalidateQueries({ queryKey: ["tenant", t.id] });
     } catch (e) { toast.error((e as Error).message); } finally { setBusy(null); }
   };
@@ -299,49 +314,46 @@ function Connections({ t }: { t: Tenant }) {
     try { const r = await callFn<{ url: string }>("google-oauth", { tenant_id: t.id }, "start"); window.location.href = r.url; }
     catch (e) { toast.error((e as Error).message); setBusy(null); }
   };
-  const label = (st: Tenant["meta_token_status"]) => (st === "ok" ? "Conectado" : st === "error" ? "Caído" : "Sin comprobar");
-  const dot = (st: Tenant["meta_token_status"]) => cn("size-2 shrink-0 rounded-full", st === "ok" ? "bg-success" : st === "error" ? "bg-error" : "bg-outline");
+  const label = (s: Tenant["meta_token_status"]) => (s === "ok" ? "Conectado" : s === "error" ? "Desconectado" : "Sin comprobar");
 
   return (
-    <Card title="Conexiones" action={<Button variant="ghost" size="sm" className="text-on-surface-variant" onClick={check} disabled={busy === "check"}>{busy === "check" ? <Loader2 className="animate-spin" /> : <RefreshCw />} Comprobar</Button>}>
-      <ul className="divide-y divide-outline-variant">
-        <li className="py-2.5">
-          <div className="flex items-center gap-3 type-body-md">
-            <span className={dot(t.meta_token_status)} />
-            <span className="flex-1">WhatsApp <span className="text-on-surface-variant">· {t.phone_number_id ?? "sin número"}</span></span>
-            <span className={cn("text-on-surface-variant", t.meta_token_status === "error" && "text-error")}>{label(t.meta_token_status)}</span>
-            <Button variant="ghost" size="sm" onClick={reconnectWa} disabled={busy === "wa"}>{busy === "wa" ? <Loader2 className="animate-spin" /> : <Link2 />} Reconectar</Button>
-          </div>
-          {t.meta_token_error && <p className="mt-1 pl-5 type-body-sm text-error">{t.meta_token_error}</p>}
-          {link && (
-            <div className="mt-2 ml-5 flex items-center gap-2 rounded-lg bg-surface-container-low px-3 py-1">
-              <span className="min-w-0 flex-1 truncate type-body-sm" title={link}>{link}</span><CopyButton value={link} label="enlace" />
-            </div>
-          )}
-        </li>
-        <li className="py-2.5">
-          <div className="flex items-center gap-3 type-body-md">
-            <span className={dot(t.google_token_status)} />
-            <span className="flex-1">Google Calendar</span>
-            <span className={cn("text-on-surface-variant", t.google_token_status === "error" && "text-error")}>{label(t.google_token_status)}</span>
-            <Button variant="ghost" size="sm" onClick={reconnectGoogle} disabled={busy === "google"}>{busy === "google" ? <Loader2 className="animate-spin" /> : <RefreshCw />} Reconectar</Button>
-          </div>
-          {t.google_token_error && <p className="mt-1 pl-5 type-body-sm text-error">Google ha retirado el permiso. Vuelve a conectar con la cuenta del salón.</p>}
-        </li>
-        <li className="py-2.5">
-          <div className="flex items-center gap-3 type-body-md">
-            <span className={dot(t.google_review_url ? "ok" : "unknown")} />
-            <span className="flex-1">Enlace de reseñas</span>
-            {t.google_review_url ? (
-              <>
-                <CopyButton value={t.google_review_url} label="enlace de reseñas" />
-                <Button asChild variant="ghost" size="icon-sm" className="text-on-surface-variant"><a href={t.google_review_url} target="_blank" rel="noreferrer" aria-label="Abrir enlace de reseñas"><ExternalLink /></a></Button>
-              </>
-            ) : <span className="text-on-surface-variant">Falta el negocio de Google</span>}
-          </div>
-        </li>
-      </ul>
-      {link && <p className="mt-2 type-body-sm text-on-surface-variant">Envía el enlace al dueño. Sirve una vez y caduca en 24 horas.</p>}
-    </Card>
+    <div className="my-8">
+      <div className="mb-3 flex items-center justify-between">
+        <h2 className="type-title-sm text-on-surface-variant">Estado</h2>
+        <Button variant="ghost" size="sm" className="text-on-surface-variant" onClick={check} disabled={busy === "check"}>{busy === "check" ? <Loader2 className="animate-spin" /> : <RefreshCw />} Comprobar ahora</Button>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <Tile icon={MessageCircle} tone="bg-[#e3f7ea] text-[#137a3a] dark:bg-[#123322] dark:text-[#7fdca0]" title="WhatsApp" error={t.meta_token_status === "error"}
+          value={label(t.meta_token_status)} detail={t.meta_token_error ?? (t.webhook_last_at ? `Último mensaje ${fmtRelative(t.webhook_last_at)}` : "Sin mensajes todavía")}
+          action={<Button variant="ghost" size="icon-sm" className="text-on-surface-variant" onClick={reconnectWa} disabled={busy === "wa"} aria-label="Crear enlace para reconectar WhatsApp">{busy === "wa" ? <Loader2 className="animate-spin" /> : <Link2 />}</Button>}>
+          {link && <div className="mt-3 flex items-center gap-1 rounded-lg bg-surface-container-low py-0.5 pr-0.5 pl-2.5"><span className="min-w-0 flex-1 truncate type-body-sm" title={link}>{link}</span><CopyButton value={link} label="enlace" /></div>}
+        </Tile>
+        <Tile icon={CalendarDays} tone="bg-[#e4efff] text-[#1f5fbf] dark:bg-[#132640] dark:text-[#8fb8f5]" title="Google Calendar" error={t.google_token_status === "error"}
+          value={label(t.google_token_status)} detail={t.google_token_status === "error" ? "Google retiró el permiso" : "Reserva en su calendario"}
+          action={<Button variant="ghost" size="icon-sm" className="text-on-surface-variant" onClick={reconnectGoogle} disabled={busy === "google"} aria-label="Volver a conectar Google Calendar">{busy === "google" ? <Loader2 className="animate-spin" /> : <RefreshCw />}</Button>} />
+        <Tile icon={Star} tone="bg-tertiary-container text-tertiary" title="Reseñas de Google"
+          value={st ? `${num(Number(st.reviews_sent_month))} pedidas` : "—"} detail={t.google_review_url ? "Este mes, tras cada cita" : "Falta el negocio de Google"}
+          action={t.google_review_url ? <><CopyButton value={t.google_review_url} label="enlace de reseñas" /><Button asChild variant="ghost" size="icon-sm" className="text-on-surface-variant"><a href={t.google_review_url} target="_blank" rel="noreferrer" aria-label="Abrir enlace de reseñas"><ExternalLink /></a></Button></> : undefined} />
+        <Tile icon={TrendingUp} tone="bg-primary-container text-on-primary-container" title="Este mes"
+          value={st ? `${num(Number(st.bookings_month))} citas` : "—"} detail={st ? `Coste del modelo: ${eur(costEur(Number(st.tokens_in_month), Number(st.tokens_out_month)))}` : ""} />
+      </div>
+    </div>
+  );
+}
+
+function Tile({ icon: Icon, tone, title, value, detail, error, action, children }: { icon: React.ElementType; tone: string; title: string; value: string; detail?: string | null; error?: boolean; action?: React.ReactNode; children?: React.ReactNode }) {
+  return (
+    <div className={cn("rounded-2xl border p-4", error ? "border-error/40 bg-error-container/40" : "border-outline-variant")}>
+      <div className="flex items-start gap-3">
+        <span className={cn("grid size-10 shrink-0 place-items-center rounded-xl", error ? "bg-error-container text-on-error-container" : tone)}><Icon className="size-5" /></span>
+        <div className="min-w-0 flex-1">
+          <p className="type-body-sm text-on-surface-variant">{title}</p>
+          <p className={cn("text-[1.05rem] leading-snug font-[600] tracking-[-0.02em]", error && "text-error")}>{value}</p>
+        </div>
+        {action && <div className="-mt-1 -mr-1 flex">{action}</div>}
+      </div>
+      {detail && <p className={cn("mt-2 truncate type-body-sm", error ? "text-error" : "text-on-surface-variant")} title={detail}>{detail}</p>}
+      {children}
+    </div>
   );
 }
