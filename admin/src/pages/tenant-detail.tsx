@@ -3,9 +3,9 @@ import { Link, Navigate, useNavigate, useParams } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, CalendarDays, Check, Copy, ExternalLink, Link2, Loader2, MessageCircle, MoreVertical, RefreshCw, Save, Star, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { callFn, supabase, isOnboarded, type Service, type Tenant } from "@/lib/supabase";
-import { fmtRelative } from "@/lib/format";
-import { useTenant } from "@/hooks/use-data";
+import { callFn, supabase, costEur, isOnboarded, type Service, type Tenant } from "@/lib/supabase";
+import { eur, fmtRelative, num } from "@/lib/format";
+import { useTenant, useTenantStats } from "@/hooks/use-data";
 import { PageHeader, ErrorState, ListSkeleton, SettingsSection, Surface } from "@/components/page";
 import { ConnectionStatus, TenantStatus } from "@/components/status";
 import { Confirm } from "@/components/confirm";
@@ -47,6 +47,29 @@ function SaveBar({ dirty, saving, onSave, onReset, disabled }: { dirty: boolean;
       <Button onClick={onSave} disabled={!dirty || saving || disabled}>{saving ? <Loader2 className="animate-spin" /> : <Save />} Guardar cambios</Button>
       {dirty && <Button variant="ghost" onClick={onReset} disabled={saving}>Descartar</Button>}
     </div>
+  );
+}
+
+// Resumen de un vistazo: uso del mes y estado de las conexiones.
+function Overview({ t }: { t: Tenant }) {
+  const s = useTenantStats().data?.[t.id];
+  const conn = (st: Tenant["meta_token_status"]) => st === "ok" ? "Conectado" : st === "error" ? "Caído" : "Sin comprobar";
+  const items = [
+    { label: "Citas este mes", value: s ? num(Number(s.bookings_month)) : "—" },
+    { label: "Reseñas pedidas", value: s ? num(Number(s.reviews_sent_month)) : "—" },
+    { label: "Coste del modelo", value: s ? eur(costEur(Number(s.tokens_in_month), Number(s.tokens_out_month))) : "—" },
+    { label: "WhatsApp", value: conn(t.meta_token_status), bad: t.meta_token_status === "error", hint: t.webhook_last_at ? `Último mensaje ${fmtRelative(t.webhook_last_at)}` : undefined },
+    { label: "Google Calendar", value: conn(t.google_token_status), bad: t.google_token_status === "error" },
+  ];
+  return (
+    <dl className="mb-7 grid grid-cols-2 gap-x-8 gap-y-5 sm:grid-cols-3 lg:flex lg:gap-12">
+      {items.map((i) => (
+        <div key={i.label} className="min-w-0">
+          <dt className="type-body-sm text-on-surface-variant">{i.label}</dt>
+          <dd className={i.bad ? "mt-1 type-title-md text-error" : "mt-1 type-title-md tabular-nums"} title={i.hint}>{i.value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -93,6 +116,8 @@ export default function TenantDetail() {
           </>
         }
       />
+
+      <Overview t={t} />
 
       <Tabs value={tab} onValueChange={(v) => navigate(`/peluquerias/${t.id}/${v}`, { replace: true })}>
         <TabsList className="mb-6 flex h-auto w-fit max-w-full justify-start gap-0.5 overflow-x-auto rounded-full bg-surface-container p-[3px] [scrollbar-width:none]">

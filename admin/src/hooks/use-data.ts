@@ -21,3 +21,17 @@ export function useGlobalPause() {
     queryFn: async () => (unwrap(await supabase.from("app_settings").select("value").eq("key", "global_pause").maybeSingle()) as { value: unknown } | null)?.value === true,
   });
 }
+
+export type TenantStats = { tenant_id: string; bookings_month: number; reviews_sent_month: number; tokens_in_month: number; tokens_out_month: number };
+
+// Uso del mes en curso por peluquería, indexado por id.
+export function useTenantStats() {
+  return useQuery({
+    queryKey: ["tenant_stats"],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("tenant_stats");
+      if (error) throw error;
+      return Object.fromEntries((data as TenantStats[]).map((s) => [s.tenant_id, s])) as Record<string, TenantStats>;
+    },
+  });
+}
