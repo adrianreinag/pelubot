@@ -183,7 +183,7 @@ export function AppShell({ email }: { email: string }) {
 
         {/* En escritorio la hoja tiene alto fijo y solo se desplaza el contenido; así una pantalla puede ocupar justo la vista. */}
         <main key={id ?? pathname.split("/")[1]} className="animate-arrive flex w-full min-w-0 flex-1 flex-col p-4 md:min-h-0 md:overflow-y-auto md:[scrollbar-width:thin] md:p-[clamp(1.5rem,2.25vw,2.75rem)]">
-          <div className="flex w-full max-w-[1480px] flex-1 flex-col md:min-h-0"><Suspense fallback={<ListSkeleton rows={5} />}><Outlet /></Suspense></div>
+          <div className="flex w-full max-w-[1480px] flex-none flex-col md:min-h-full"><Suspense fallback={<ListSkeleton rows={5} />}><Outlet /></Suspense></div>
         </main>
       </div>
 
