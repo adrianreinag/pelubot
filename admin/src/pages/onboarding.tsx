@@ -42,25 +42,25 @@ export default function Onboarding() {
   return (
     <div className="mx-auto max-w-4xl">
       <PageHeader
-        back={<Button asChild variant="ghost" size="sm" className="-ml-3 mb-2 text-on-surface-variant"><Link to="/peluquerias"><ArrowLeft /> Peluquerías</Link></Button>}
+        back={<Link to="/" className="mb-2 inline-flex items-center gap-1.5 text-[.85rem] text-[var(--md-link)]"><ArrowLeft className="size-4" /> Establecimientos</Link>}
         title={q.data && step < 3 ? `Alta de ${q.data.name}` : "Dar de alta una peluquería"}
-        description="Tres pasos. Puedes dejarlo a medias y seguir luego desde Peluquerías."
+        description="Tres pasos. Puedes dejarlo a medias y seguir luego desde Establecimientos."
       />
       {q.error && <ErrorState error={q.error} />}
       {id && q.isLoading ? <ListSkeleton rows={3} /> : (
         <div className="grid gap-6 md:grid-cols-[15rem_1fr]">
-          <ol className="flex gap-2 md:flex-col md:gap-1" aria-label="Pasos del alta">
+          <ol className="flex gap-2 self-start md:flex-col md:gap-1" aria-label="Pasos del alta">
             {STEPS.map((s, i) => {
               const done = i < step, active = i === step;
               return (
-                <li key={s.title} aria-current={active ? "step" : undefined} className={cn("flex flex-1 items-start gap-3 rounded-md p-2 md:p-3", active && "bg-secondary-container text-on-secondary-container")}>
+                <li key={s.title} aria-current={active ? "step" : undefined} className={cn("flex flex-1 items-start gap-3 rounded-xl p-2 md:flex-none md:p-3", active && "bg-primary-container text-on-primary-container")}>
                   <span className={cn("grid size-8 shrink-0 place-items-center rounded-full type-label-lg",
-                    done ? "bg-primary text-primary-foreground" : active ? "bg-on-secondary-container text-secondary-container" : "border border-outline text-on-surface-variant")}>
+                    done ? "bg-success-container text-on-success-container" : active ? "bg-primary text-primary-foreground" : "border border-outline-variant bg-card text-on-surface-variant")}>
                     {done ? <Check className="size-4" /> : i + 1}
                   </span>
                   <span className="hidden min-w-0 md:block">
                     <span className="block type-title-sm">{s.title}</span>
-                    <span className={cn("block type-body-sm", active ? "opacity-80" : "text-on-surface-variant")}>{s.hint}</span>
+                    <span className={cn("block type-body-sm", active ? "text-on-primary-container/75" : "text-on-surface-variant")}>{s.hint}</span>
                   </span>
                 </li>
               );
@@ -130,8 +130,8 @@ function PlacesStep({ tenant }: { tenant?: Tenant }) {
           <h2 className="type-title-lg">Busca el negocio en Google</h2>
           <p className="mt-1 type-body-md text-on-surface-variant">Pega el nombre con la ciudad o el enlace de Google Maps. Importamos el horario y preparamos el enlace de reseñas de 5 estrellas.</p>
           <div className="relative mt-5">
-            <Search className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-on-surface-variant" />
-            <Input autoFocus value={input} onChange={(e) => setInput(e.target.value)} placeholder="Peluquería Lola, Madrid" className="h-14 rounded-full bg-surface-container-lowest pl-12 type-body-lg" aria-label="Nombre o enlace de Google Maps" />
+            <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-on-surface-variant" />
+            <Input autoFocus value={input} onChange={(e) => setInput(e.target.value)} placeholder="Peluquería Lola, Madrid" className="h-12 pl-10 type-body-lg" aria-label="Nombre o enlace de Google Maps" />
           </div>
           {err && <p className="mt-3 flex items-start gap-2 type-body-md text-error"><TriangleAlert className="mt-0.5 size-4 shrink-0" />{err}</p>}
           <div className="mt-6 flex flex-wrap items-center gap-2">
@@ -160,7 +160,7 @@ function PlacesStep({ tenant }: { tenant?: Tenant }) {
 
 function ImportedSummary({ t }: { t: Tenant }) {
   return (
-    <div className="mb-4 flex items-start gap-3 rounded-lg bg-surface-container-low p-4">
+    <div className="mb-4 flex items-start gap-3 rounded-xl border border-outline-variant bg-card p-4">
       <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" />
       <div className="min-w-0">
         <p className="type-title-sm">{t.name}</p>
@@ -188,12 +188,12 @@ function WhatsAppStep({ t }: { t: Tenant }) {
         <h2 className="type-title-lg">Conecta el WhatsApp del salón</h2>
         <p className="mt-1 type-body-md text-on-surface-variant">El dueño sigue usando su app WhatsApp Business con su número de siempre. Meta le pedirá escanear un código desde el móvil, así que hazlo con él delante o envíale un enlace.</p>
         <div className="mt-6 grid gap-4 lg:grid-cols-2">
-          <div className="rounded-md bg-surface-container p-4">
+          <div className="rounded-xl border border-outline-variant bg-surface-container-low p-4">
             <p className="type-title-sm">Con el dueño delante</p>
             <p className="mt-1 mb-4 type-body-md text-on-surface-variant">Abre la ventana de Meta desde aquí.</p>
             <ConnectWhatsApp tenantId={t.id} onDone={() => { toast.success("WhatsApp conectado"); qc.invalidateQueries({ queryKey: ["tenant", t.id] }); }} />
           </div>
-          <div className="rounded-md bg-surface-container p-4">
+          <div className="rounded-xl border border-outline-variant bg-surface-container-low p-4">
             <p className="type-title-sm">A distancia</p>
             <p className="mt-1 mb-4 type-body-md text-on-surface-variant">Un enlace de un solo uso que caduca en 24 horas. Esta pantalla avanza sola cuando lo complete.</p>
             {!link ? (
@@ -203,7 +203,7 @@ function WhatsAppStep({ t }: { t: Tenant }) {
                 catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
               }}>{busy ? <Loader2 className="animate-spin" /> : <Link2 />} Crear enlace</Button>
             ) : (
-              <div className="flex items-center gap-2 rounded-md bg-surface-container-highest px-3 py-2">
+              <div className="flex items-center gap-2 rounded-lg border border-outline-variant bg-card px-3 py-1.5">
                 <span className="min-w-0 flex-1 truncate type-body-md">{link}</span>
                 <Button size="sm" variant="tonal" onClick={async () => { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>{copied ? <Check /> : <Copy />}{copied ? "Copiado" : "Copiar"}</Button>
               </div>
@@ -296,10 +296,10 @@ function CalendarStep({ t }: { t: Tenant }) {
 
 function Done({ t }: { t: Tenant }) {
   return (
-    <Surface tone="base" className="flex flex-col items-start gap-4 p-8">
-      <span className="grid size-14 place-items-center rounded-full bg-primary-container text-on-primary-container"><PartyPopper className="size-6" /></span>
+    <Surface className="flex flex-col items-start gap-4 p-8">
+      <span className="grid size-12 place-items-center rounded-xl bg-success-container text-on-success-container"><PartyPopper className="size-5" /></span>
       <h2 className="type-headline-sm">{t.name} ya está atendiendo</h2>
-      <p className="max-w-[56ch] type-body-lg text-on-surface-variant">Desde ahora el bot contesta en su WhatsApp y reserva en su calendario. Antes de avisar al dueño, prueba una conversación tú mismo.</p>
+      <p className="max-w-[56ch] type-body-md text-on-surface-variant">Desde ahora el bot contesta en su WhatsApp y reserva en su calendario. Antes de avisar al dueño, prueba una conversación tú mismo.</p>
       <div className="flex flex-wrap gap-2">
         <Button asChild><Link to={`/peluquerias/${t.id}/probar`}>Probar el bot</Link></Button>
         <Button asChild variant="tonal"><Link to={`/peluquerias/${t.id}`}>Ver la peluquería</Link></Button>

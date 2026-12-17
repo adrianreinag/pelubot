@@ -11,7 +11,6 @@ import { Confirm } from "@/components/confirm";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
@@ -20,34 +19,12 @@ type SystemStatus = { global_pause: boolean; functions_url_set: boolean; cron_se
 export default function Settings() {
   const qc = useQueryClient();
   const status = useQuery({ queryKey: ["system_status"], queryFn: async () => { const { data, error } = await supabase.rpc("system_status"); if (error) throw error; return data as SystemStatus; } });
-  const paused = status.data?.global_pause === true;
-
-  const setPause = async (p: boolean) => {
-    const { error } = await supabase.rpc("set_global_pause", { p_paused: p });
-    if (error) return toast.error(error.message);
-    toast.success(p ? "Bot pausado en todas las peluquerías" : "El bot vuelve a atender");
-    qc.invalidateQueries({ queryKey: ["system_status"] });
-    qc.invalidateQueries({ queryKey: ["global_pause"] });
-  };
 
   return (
     <div className="max-w-3xl">
-      <PageHeader title="Ajustes" />
+      <PageHeader title="Ajustes" description="Acceso al panel, envío automático de reseñas y apariencia. La pausa de emergencia está en Establecimientos." />
       {status.error && <ErrorState error={status.error} className="mb-4" />}
 
-      <Surface className="mb-4 flex items-start gap-4 p-5">
-        <div className="flex-1">
-          <p className="type-title-md">Pausa de emergencia</p>
-          <p className="mt-1 type-body-md text-on-surface-variant">Para el bot en todas las peluquerías a la vez. Los mensajes se siguen guardando y los dueños pueden contestar desde su móvil.</p>
-        </div>
-        {paused ? (
-          <Button onClick={() => setPause(false)}>Reanudar el bot</Button>
-        ) : (
-          <Confirm destructive title="¿Pausar el bot en todas las peluquerías?" confirmLabel="Pausar todo" onConfirm={() => setPause(true)}
-            description="Ninguna clienta recibirá respuesta automática hasta que lo reanudes. Tampoco se enviarán peticiones de reseña."
-            trigger={<Button variant="outline" className="border-error text-error">Pausar todo</Button>} />
-        )}
-      </Surface>
 
       <Admins />
       <Reviews status={status.data} onSaved={() => qc.invalidateQueries({ queryKey: ["system_status"] })} />
@@ -80,14 +57,14 @@ function Admins() {
   };
 
   return (
-    <Surface className="mb-4 p-5">
+    <Surface className="mb-4 p-6">
       <SectionTitle>Quién puede entrar</SectionTitle>
       <p className="mt-1 mb-4 type-body-md text-on-surface-variant">Entran con un enlace que les llega al correo. Las peluquerías no tienen acceso al panel.</p>
       <ul className="mb-4 flex flex-col">
         {admins.data?.map((a) => (
           <li key={a} className="flex items-center gap-3 border-b border-outline-variant/50 py-2.5 last:border-0">
-            <span className="grid size-9 place-items-center rounded-full bg-surface-container-highest text-on-surface-variant"><UserRound className="size-4" /></span>
-            <span className="flex-1 truncate type-body-lg">{a}</span>
+            <span className="grid size-8 place-items-center rounded-lg bg-surface-container text-on-surface-variant"><UserRound className="size-4" /></span>
+            <span className="flex-1 truncate type-body-md">{a}</span>
             {a === me ? <Badge variant="secondary">Tú</Badge> : (
               <Confirm destructive title={`¿Quitar el acceso a ${a}?`} confirmLabel="Quitar acceso" description="Dejará de poder entrar al panel en su próxima visita." onConfirm={() => remove(a)}
                 trigger={<Button variant="ghost" size="icon-sm" className="text-on-surface-variant" aria-label={`Quitar a ${a}`}><Trash2 /></Button>} />
@@ -116,7 +93,7 @@ function Reviews({ status, onSaved }: { status?: SystemStatus; onSaved: () => vo
     toast.success("Envío de reseñas configurado"); setUrl(""); setSecret(""); onSaved();
   };
   return (
-    <Surface className="mb-4 p-5">
+    <Surface className="mb-4 p-6">
       <SectionTitle action={status && (ready ? <Badge variant="success">Activo</Badge> : <Badge variant="warning">Sin configurar</Badge>)}>Peticiones de reseña</SectionTitle>
       <p className="mt-1 type-body-md text-on-surface-variant">
         Cada 15 minutos se buscan las citas que terminaron hace entre 1 y 3 horas y se envía el enlace de Google a la clienta.
@@ -134,11 +111,11 @@ function Reviews({ status, onSaved }: { status?: SystemStatus; onSaved: () => vo
 function Appearance() {
   const { theme, setTheme } = useTheme();
   return (
-    <Surface className="flex flex-wrap items-center gap-4 p-5">
+    <Surface className="flex flex-wrap items-center gap-4 p-6">
       <div className="flex-1"><p className="type-title-md">Apariencia</p><p className="type-body-md text-on-surface-variant">Solo cambia en este navegador.</p></div>
-      <ToggleGroup type="single" value={theme} onValueChange={(v) => v && setTheme(v as typeof theme)} className="rounded-full bg-surface-container-high p-1" aria-label="Tema">
+      <ToggleGroup type="single" value={theme} onValueChange={(v) => v && setTheme(v as typeof theme)} className="rounded-full bg-surface-container p-[3px]" aria-label="Tema">
         {([["light", Sun, "Claro"], ["dark", Moon, "Oscuro"], ["system", Monitor, "Sistema"]] as const).map(([v, Icon, l]) => (
-          <ToggleGroupItem key={v} value={v} className="h-8 gap-1.5 rounded-full px-3 data-[state=on]:bg-secondary-container data-[state=on]:text-on-secondary-container"><Icon className="size-4" /> {l}</ToggleGroupItem>
+          <ToggleGroupItem key={v} value={v} className="h-8 gap-1.5 rounded-full px-3 text-[.82rem] text-on-surface-variant data-[state=on]:bg-secondary-container data-[state=on]:text-on-secondary-container"><Icon className="size-4" /> {l}</ToggleGroupItem>
         ))}
       </ToggleGroup>
     </Surface>

@@ -21,9 +21,3 @@ export function useGlobalPause() {
     queryFn: async () => (unwrap(await supabase.from("app_settings").select("value").eq("key", "global_pause").maybeSingle()) as { value: unknown } | null)?.value === true,
   });
 }
-
-// Refresca un mapa nombre por id, útil para etiquetar filas.
-export function useTenantNames() {
-  const q = useTenants();
-  return Object.fromEntries((q.data ?? []).map((t) => [t.id, t.name])) as Record<string, string>;
-}

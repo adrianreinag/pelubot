@@ -67,26 +67,24 @@ export default function TenantDetail() {
     if (error) return toast.error(error.message);
     toast.success(`${t.name} eliminada`);
     qc.invalidateQueries({ queryKey: ["tenants"] });
-    navigate("/peluquerias");
+    navigate("/");
   };
 
   return (
     <div>
       <PageHeader
-        back={<Button asChild variant="ghost" size="sm" className="-ml-3 mb-2 text-on-surface-variant"><Link to="/peluquerias"><ArrowLeft /> Peluquerías</Link></Button>}
+        back={<Link to="/" className="mb-2 inline-flex items-center gap-1.5 text-[.85rem] text-[var(--md-link)]"><ArrowLeft className="size-4" /> Establecimientos</Link>}
         title={<span className="flex flex-wrap items-center gap-3">{t.name} <TenantStatus t={t} /></span>}
         description={t.address}
         actions={
           <>
-            <label className="flex h-10 items-center gap-3 rounded-full bg-surface-container-high pr-2 pl-4">
-              <span className="type-label-lg">{t.panel_paused ? "Bot pausado" : "Bot atendiendo"}</span>
+            <label className="flex h-10 items-center gap-3 rounded-full bg-primary-container pr-2.5 pl-4 text-on-primary-container">
+              <span className="type-label-lg">{t.panel_paused ? "Bot pausado" : "Bot activo"}</span>
               <Switch checked={!t.panel_paused} onCheckedChange={(on) => save({ panel_paused: !on }, on ? "El bot vuelve a atender en este salón" : "Bot pausado en este salón: los mensajes se guardan sin respuesta")} aria-label="Bot activo en esta peluquería" />
             </label>
             <DropdownMenu>
               <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="text-on-surface-variant" aria-label="Más acciones"><MoreVertical /></Button></DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuItem asChild><Link to={`/conversaciones?peluqueria=${t.id}`}><MessageCircle /> Ver sus conversaciones</Link></DropdownMenuItem>
-                <DropdownMenuItem asChild><Link to={`/citas?peluqueria=${t.id}`}><CalendarDays /> Ver sus citas</Link></DropdownMenuItem>
                 <Confirm destructive title={`¿Eliminar ${t.name}?`} confirmLabel="Eliminar peluquería" onConfirm={remove}
                   description="Se borran sus conversaciones, citas e integraciones de pelubot. No se toca su Google Calendar ni su WhatsApp, pero el bot dejará de responder."
                   trigger={<DropdownMenuItem variant="destructive" onSelect={(e) => e.preventDefault()}><Trash2 /> Eliminar peluquería</DropdownMenuItem>} />
@@ -97,10 +95,10 @@ export default function TenantDetail() {
       />
 
       <Tabs value={tab} onValueChange={(v) => navigate(`/peluquerias/${t.id}/${v}`, { replace: true })}>
-        <TabsList className="mb-6 flex h-12 w-full justify-start gap-1 overflow-x-auto rounded-none border-b border-outline-variant bg-transparent p-0 [scrollbar-width:none]">
+        <TabsList className="mb-6 flex h-auto w-fit max-w-full justify-start gap-0.5 overflow-x-auto rounded-full bg-surface-container p-[3px] [scrollbar-width:none]">
           {TABS.map((x) => (
             <TabsTrigger key={x.id} value={x.id}
-              className="state-layer h-12 flex-none rounded-none border-0 border-b-[3px] border-transparent px-4 pt-[3px] type-title-sm text-on-surface-variant data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary after:hidden">
+              className="h-8 flex-none rounded-full border-0 px-3.5 text-[.82rem] font-[520] text-on-surface-variant transition-colors hover:text-on-surface data-[state=active]:bg-secondary-container data-[state=active]:text-on-secondary-container data-[state=active]:shadow-none after:hidden">
               {x.label}
             </TabsTrigger>
           ))}
@@ -123,7 +121,7 @@ function ServicesTab({ t, save }: { t: Tenant; save: SaveFn }) {
   useEffect(() => setV(t.services), [t.services]);
   const dirty = JSON.stringify(v) !== JSON.stringify(t.services);
   return (
-    <Surface className="max-w-3xl p-5">
+    <Surface className="max-w-3xl p-6">
       <SectionTitle className="mb-1">Qué ofrece el salón</SectionTitle>
       <p className="mb-5 type-body-md text-on-surface-variant">El bot solo reserva estos servicios y usa su duración para buscar huecos libres en el calendario.</p>
       <ServicesEditor value={v} onChange={setV} />
@@ -141,7 +139,7 @@ function HoursTab({ t, save }: { t: Tenant; save: SaveFn }) {
   const dirty = JSON.stringify(v) !== JSON.stringify(initial);
   const problem = hoursProblems(v);
   return (
-    <Surface className="max-w-3xl p-5">
+    <Surface className="max-w-3xl p-6">
       <SectionTitle className="mb-1">Horario de apertura</SectionTitle>
       <p className="mb-4 type-body-md text-on-surface-variant">Se importó de Google. El bot no propone huecos fuera de estos tramos aunque el calendario esté libre.</p>
       <HoursEditor value={v} onChange={setV} />
@@ -161,7 +159,7 @@ function BotTab({ t, save }: { t: Tenant; save: SaveFn }) {
   useEffect(() => setV({ tone: t.tone, system_prompt: t.system_prompt, bot_pause_minutes: t.bot_pause_minutes, name: t.name }), [t]);
   const dirty = JSON.stringify(v) !== JSON.stringify(init);
   return (
-    <Surface className="max-w-3xl p-5">
+    <Surface className="max-w-3xl p-6">
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <Label htmlFor="name" className="mb-2 block type-label-lg">Nombre con el que se presenta</Label>
@@ -202,7 +200,7 @@ function BotTab({ t, save }: { t: Tenant; save: SaveFn }) {
 function CopyField({ value, label }: { value: string; label: string }) {
   const [ok, setOk] = useState(false);
   return (
-    <div className="flex items-center gap-2 rounded-md bg-surface-container px-3 py-2">
+    <div className="flex items-center gap-2 rounded-lg border border-outline-variant bg-surface-container-low px-3 py-1.5">
       <span className="min-w-0 flex-1 truncate type-body-md" title={value}>{value}</span>
       <Button variant="ghost" size="icon-sm" aria-label={`Copiar ${label}`} onClick={async () => { await navigator.clipboard.writeText(value); setOk(true); setTimeout(() => setOk(false), 1500); }}>{ok ? <Check /> : <Copy />}</Button>
     </div>
@@ -229,9 +227,9 @@ function ConnectionsTab({ t }: { t: Tenant }) {
 
   return (
     <div className="grid max-w-5xl gap-4 lg:grid-cols-2">
-      <Surface className="flex flex-col gap-4 p-5">
+      <Surface className="flex flex-col gap-4 p-6">
         <div className="flex items-center gap-3">
-          <span className="grid size-10 place-items-center rounded-md bg-success-container text-on-success-container"><MessageCircle className="size-5" /></span>
+          <span className="grid size-10 place-items-center rounded-lg bg-surface-container text-on-surface"><MessageCircle className="size-5" /></span>
           <div className="flex-1"><p className="type-title-md">WhatsApp</p><p className="type-body-sm text-on-surface-variant">Coexistence: el dueño sigue usando su app</p></div>
           <ConnectionStatus status={t.meta_token_status} label={t.meta_token_status === "ok" ? "Conectado" : t.meta_token_status === "error" ? "Con error" : "Sin comprobar"} />
         </div>
@@ -250,9 +248,9 @@ function ConnectionsTab({ t }: { t: Tenant }) {
         {link && <div><p className="mb-1 type-body-sm text-on-surface-variant">Envíaselo al dueño. Sirve una vez y caduca en 24 horas.</p><CopyField value={link} label="enlace" /></div>}
       </Surface>
 
-      <Surface className="flex flex-col gap-4 p-5">
+      <Surface className="flex flex-col gap-4 p-6">
         <div className="flex items-center gap-3">
-          <span className="grid size-10 place-items-center rounded-md bg-primary-container text-on-primary-container"><CalendarDays className="size-5" /></span>
+          <span className="grid size-10 place-items-center rounded-lg bg-surface-container text-on-surface"><CalendarDays className="size-5" /></span>
           <div className="flex-1"><p className="type-title-md">Google Calendar</p><p className="type-body-sm text-on-surface-variant">Donde el bot consulta huecos y reserva</p></div>
           <ConnectionStatus status={t.google_token_status} label={t.google_token_status === "ok" ? "Conectado" : t.google_token_status === "error" ? "Desconectado" : "Sin comprobar"} />
         </div>
@@ -266,9 +264,9 @@ function ConnectionsTab({ t }: { t: Tenant }) {
         </div>
       </Surface>
 
-      <Surface className="flex flex-col gap-4 p-5 lg:col-span-2">
+      <Surface className="flex flex-col gap-4 p-6 lg:col-span-2">
         <div className="flex items-center gap-3">
-          <span className="grid size-10 place-items-center rounded-md bg-tertiary-container text-on-tertiary-container"><Star className="size-5" /></span>
+          <span className="grid size-10 place-items-center rounded-lg bg-surface-container text-on-surface"><Star className="size-5" /></span>
           <div className="flex-1"><p className="type-title-md">Enlace de reseñas</p><p className="type-body-sm text-on-surface-variant">El bot lo envía entre 1 y 3 horas después de cada cita, una sola vez, si la clienta escribió en las últimas 24 horas.</p></div>
           {t.google_review_url && <Button asChild variant="ghost" size="sm"><a href={t.google_review_url} target="_blank" rel="noreferrer">Abrir <ExternalLink /></a></Button>}
         </div>
@@ -276,7 +274,7 @@ function ConnectionsTab({ t }: { t: Tenant }) {
       </Surface>
 
       <div className="lg:col-span-2">
-        <Button variant="outline" onClick={check} disabled={checking}>{checking ? <Loader2 className="animate-spin" /> : <RefreshCw />} Comprobar conexiones ahora</Button>
+        <Button variant="tonal" onClick={check} disabled={checking}>{checking ? <Loader2 className="animate-spin" /> : <RefreshCw />} Comprobar conexiones ahora</Button>
       </div>
     </div>
   );

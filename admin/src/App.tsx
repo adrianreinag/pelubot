@@ -5,14 +5,13 @@ import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/lib/supabase";
 import Login from "@/pages/login";
-import Connect from "@/pages/connect";
-import Overview from "@/pages/overview";
-import Conversations from "@/pages/conversations";
-import Bookings from "@/pages/bookings";
+import { lazy, Suspense } from "react";
 import Tenants from "@/pages/tenants";
-import TenantDetail from "@/pages/tenant-detail";
-import Onboarding from "@/pages/onboarding";
-import Settings from "@/pages/settings";
+// Las pantallas secundarias se cargan bajo demanda para aligerar la carga inicial.
+const Connect = lazy(() => import("@/pages/connect"));
+const TenantDetail = lazy(() => import("@/pages/tenant-detail"));
+const Onboarding = lazy(() => import("@/pages/onboarding"));
+const Settings = lazy(() => import("@/pages/settings"));
 import NotFound from "@/pages/not-found";
 
 function Splash() {
@@ -27,10 +26,10 @@ function Guarded() {
   if (!admin.data) {
     return (
       <div className="grid min-h-dvh place-items-center bg-surface px-6">
-        <div className="max-w-md rounded-xl bg-surface-container-high p-8">
+        <div className="max-w-md rounded-2xl border border-outline-variant bg-card p-8">
           <h1 className="type-headline-sm">Este email no tiene acceso</h1>
           <p className="mt-2 type-body-md text-on-surface-variant">{session.user.email} no está en la lista de administradores. Pide a un administrador que te añada desde Ajustes.</p>
-          <Button className="mt-6" variant="tonal" onClick={() => supabase.auth.signOut()}>Usar otro email</Button>
+          <Button className="mt-6" variant="outline" onClick={() => supabase.auth.signOut()}>Usar otro email</Button>
         </div>
       </div>
     );
@@ -38,11 +37,8 @@ function Guarded() {
   return (
     <Routes>
       <Route element={<AppShell email={session.user.email ?? ""} />}>
-        <Route index element={<Overview />} />
-        <Route path="conversaciones" element={<Conversations />} />
-        <Route path="conversaciones/:id" element={<Conversations />} />
-        <Route path="citas" element={<Bookings />} />
-        <Route path="peluquerias" element={<Tenants />} />
+        <Route index element={<Tenants />} />
+        <Route path="peluquerias" element={<Navigate to="/" replace />} />
         <Route path="peluquerias/:id" element={<TenantDetail />} />
         <Route path="peluquerias/:id/:tab" element={<TenantDetail />} />
         <Route path="alta" element={<Onboarding />} />
@@ -56,12 +52,14 @@ function Guarded() {
 
 export default function App() {
   return (
+    <Suspense fallback={<Splash />}>
     <Routes>
       {/* Enlace temporal de un solo uso para que el dueño conecte su WhatsApp. Público. */}
       <Route path="/connect/:token" element={<Connect />} />
       {/* Vuelta de Google OAuth: el backend redirige a /?google=ok&tenant=... */}
       <Route path="/*" element={<GoogleReturn><Guarded /></GoogleReturn>} />
     </Routes>
+    </Suspense>
   );
 }
 

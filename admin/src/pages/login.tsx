@@ -17,21 +17,21 @@ export default function Login() {
   };
   return (
     <div className="grid min-h-dvh bg-surface lg:grid-cols-[1fr_1.1fr]">
-      <div className="flex flex-col justify-between bg-primary-container p-8 text-on-primary-container lg:p-14">
-        <div className="flex items-center gap-3"><BrandMark /><span className="type-title-lg">pelubot</span></div>
+      <div className="flex flex-col justify-between border-b border-outline-variant bg-card p-8 lg:border-r lg:border-b-0 lg:p-14">
+        <div className="flex items-center gap-2.5"><BrandMark /><span className="type-title-md">pelubot</span></div>
         <div className="my-12 lg:my-0">
-          <p className="type-display-sm max-w-[16ch]">Las citas de tus peluquerías, atendidas por WhatsApp.</p>
-          <p className="mt-4 max-w-[48ch] type-body-lg opacity-80">Consulta lo que el bot ha hablado con cada clienta, revisa las citas y da de alta salones nuevos en tres pasos.</p>
+          <p className="type-display-sm max-w-[18ch]">El bot de citas de tus peluquerías, configurado desde un sitio.</p>
+          <p className="mt-4 max-w-[48ch] type-body-lg text-on-surface-variant">Da de alta salones nuevos en tres pasos, ajusta sus servicios y el tono del bot, y vigila que WhatsApp y Google Calendar sigan conectados.</p>
         </div>
-        <p className="hidden type-body-sm opacity-70 lg:block">Panel interno. Solo para administradores.</p>
+        <p className="hidden type-body-sm text-on-surface-variant lg:block">Panel interno. Solo para administradores.</p>
       </div>
       <div className="grid place-items-center p-6">
         <form onSubmit={submit} className="w-full max-w-sm">
           {state === "sent" ? (
             <div className="flex flex-col items-start gap-3">
-              <span className="grid size-12 place-items-center rounded-full bg-secondary-container text-on-secondary-container"><MailCheck className="size-6" /></span>
+              <span className="grid size-12 place-items-center rounded-xl bg-primary-container text-on-primary-container"><MailCheck className="size-5" /></span>
               <h1 className="type-headline-sm">Revisa tu correo</h1>
-              <p className="type-body-lg text-on-surface-variant">Hemos enviado un enlace de acceso a <strong className="text-on-surface">{email}</strong>. Caduca en una hora.</p>
+              <p className="type-body-md text-on-surface-variant">Hemos enviado un enlace de acceso a <strong className="text-on-surface">{email}</strong>. Caduca en una hora.</p>
               <Button type="button" variant="ghost" className="-ml-3" onClick={() => setState("idle")}>Usar otro email</Button>
             </div>
           ) : (

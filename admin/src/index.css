@@ -4,107 +4,111 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Paleta corporativa: neutros (zinc) + azul. Roles con nombres de Material 3 para mantener la jerarquía tonal. */
+/* Paleta inspirada en Cardan Ops: papel gris claro, hoja blanca, azul índigo y tonos suaves. Plana, sin sombras. */
 :root {
-  --md-primary: #1d4ed8;
+  --md-primary: #4855e9;
   --md-on-primary: #ffffff;
-  --md-primary-container: #dbe4ff;
-  --md-on-primary-container: #12358f;
-  --md-secondary: #52525b;
+  --md-primary-container: #e9edff;
+  --md-on-primary-container: #263584;
+  --md-secondary: #515c72;
   --md-on-secondary: #ffffff;
-  --md-secondary-container: #e6ecfd;
-  --md-on-secondary-container: #1e3a8a;
-  --md-tertiary: #a15c07;
+  --md-secondary-container: #dce2ff;
+  --md-on-secondary-container: #263584;
+  --md-tertiary: #875014;
   --md-on-tertiary: #ffffff;
-  --md-tertiary-container: #fdf0d5;
-  --md-on-tertiary-container: #713f12;
-  --md-error: #c62828;
+  --md-tertiary-container: #fff5dc;
+  --md-on-tertiary-container: #875014;
+  --md-error: #b03a2f;
   --md-on-error: #ffffff;
-  --md-error-container: #fde4e4;
-  --md-on-error-container: #8c1d1d;
-  --md-success: #15803d;
-  --md-success-container: #dcf3e4;
-  --md-on-success-container: #14532d;
-  --md-surface: #ffffff;
-  --md-on-surface: #18181b;
-  --md-surface-variant: #f4f4f5;
-  --md-on-surface-variant: #52525b;
+  --md-error-container: #ffebe8;
+  --md-on-error-container: #9a2f25;
+  --md-success: #127054;
+  --md-success-container: #e2f7ef;
+  --md-on-success-container: #127054;
+  --md-surface: #f6f7f9;
+  --md-card: #ffffff;
+  --md-sheet-border: #dedfe3;
+  --md-on-surface: #1b1c21;
+  --md-surface-variant: #f2f3f5;
+  --md-on-surface-variant: #696e79;
+  --md-nav: #515c72;
   --md-surface-container-lowest: #ffffff;
-  --md-surface-container-low: #fafafa;
-  --md-surface-container: #f4f4f5;
-  --md-surface-container-high: #ececee;
-  --md-surface-container-highest: #e4e4e7;
-  --md-outline: #a1a1aa;
-  --md-outline-variant: #e4e4e7;
-  --md-inverse-surface: #27272a;
-  --md-inverse-on-surface: #fafafa;
-  --md-inverse-primary: #9db4ff;
+  --md-surface-container-low: #f9fafb;
+  --md-surface-container: #f2f3f5;
+  --md-surface-container-high: #ebedf1;
+  --md-surface-container-highest: #e6e7ea;
+  --md-outline: #c4c6d0;
+  --md-outline-variant: #e6e7ea;
+  --md-inverse-surface: #1b1c21;
+  --md-inverse-on-surface: #f6f7f9;
+  --md-inverse-primary: #a9b2ff;
+  --md-link: #3547cb;
 
-  --radius: 0.75rem;
+  --radius: 0.8rem;
+  --ease: cubic-bezier(.22,.75,.3,1);
 }
 
 .dark {
-  --md-primary: #8fa8ff;
-  --md-on-primary: #0b1f5c;
-  --md-primary-container: #1e3275;
-  --md-on-primary-container: #dbe4ff;
-  --md-secondary: #a1a1aa;
-  --md-on-secondary: #18181b;
-  --md-secondary-container: #1f2a44;
-  --md-on-secondary-container: #c7d4ff;
-  --md-tertiary: #f2b54a;
-  --md-on-tertiary: #3d2600;
-  --md-tertiary-container: #3d2f12;
-  --md-on-tertiary-container: #fbdc9f;
-  --md-error: #ff8a80;
-  --md-on-error: #5c0b0b;
-  --md-error-container: #4a1717;
-  --md-on-error-container: #ffd2d2;
-  --md-success: #5fd38a;
-  --md-success-container: #133a24;
-  --md-on-success-container: #b8f0cb;
-  --md-surface: #0f0f11;
-  --md-on-surface: #f4f4f5;
-  --md-surface-variant: #1c1c1f;
-  --md-on-surface-variant: #a1a1aa;
-  --md-surface-container-lowest: #0a0a0b;
-  --md-surface-container-low: #151517;
-  --md-surface-container: #1b1b1e;
-  --md-surface-container-high: #232327;
-  --md-surface-container-highest: #2c2c31;
-  --md-outline: #71717a;
-  --md-outline-variant: #2c2c31;
-  --md-inverse-surface: #f4f4f5;
-  --md-inverse-on-surface: #18181b;
-  --md-inverse-primary: #1d4ed8;
+  --md-primary: #8f99ff;
+  --md-on-primary: #0d145c;
+  --md-primary-container: #232a52;
+  --md-on-primary-container: #ced5ff;
+  --md-secondary: #a3abbd;
+  --md-on-secondary: #1b1c21;
+  --md-secondary-container: #2c3466;
+  --md-on-secondary-container: #ced5ff;
+  --md-tertiary: #f5d68f;
+  --md-on-tertiary: #3a2e12;
+  --md-tertiary-container: #3a2e12;
+  --md-on-tertiary-container: #f5d68f;
+  --md-error: #ff9d92;
+  --md-on-error: #4a120c;
+  --md-error-container: #3d1d1a;
+  --md-on-error-container: #ffd2cc;
+  --md-success: #5fd3a8;
+  --md-success-container: #123329;
+  --md-on-success-container: #b5f0da;
+  --md-surface: #0e0f12;
+  --md-card: #16171b;
+  --md-sheet-border: #2a2b32;
+  --md-on-surface: #ecedf0;
+  --md-surface-variant: #202127;
+  --md-on-surface-variant: #9a9fab;
+  --md-nav: #b3b8c4;
+  --md-surface-container-lowest: #16171b;
+  --md-surface-container-low: #1b1c21;
+  --md-surface-container: #202127;
+  --md-surface-container-high: #272830;
+  --md-surface-container-highest: #2f3039;
+  --md-outline: #4a4c57;
+  --md-outline-variant: #2a2b32;
+  --md-inverse-surface: #ecedf0;
+  --md-inverse-on-surface: #1b1c21;
+  --md-inverse-primary: #4855e9;
+  --md-link: #a9b2ff;
 }
 
-/* Roles M3 -> variables que esperan los componentes de shadcn/ui. */
+/* Roles -> variables que esperan los componentes de shadcn/ui. */
 :root, .dark {
   --background: var(--md-surface);
   --foreground: var(--md-on-surface);
-  --card: var(--md-surface-container-low);
+  --card: var(--md-card);
   --card-foreground: var(--md-on-surface);
-  --popover: var(--md-surface-container);
+  --popover: var(--md-card);
   --popover-foreground: var(--md-on-surface);
   --primary: var(--md-primary);
   --primary-foreground: var(--md-on-primary);
-  --secondary: var(--md-secondary-container);
-  --secondary-foreground: var(--md-on-secondary-container);
-  --muted: var(--md-surface-container-high);
+  --secondary: var(--md-surface-container);
+  --secondary-foreground: var(--md-on-surface);
+  --muted: var(--md-surface-container);
   --muted-foreground: var(--md-on-surface-variant);
-  --accent: var(--md-secondary-container);
-  --accent-foreground: var(--md-on-secondary-container);
+  --accent: var(--md-surface-container);
+  --accent-foreground: var(--md-on-surface);
   --destructive: var(--md-error);
   --border: var(--md-outline-variant);
   --input: var(--md-outline-variant);
   --ring: var(--md-primary);
-  --chart-1: var(--md-primary);
-  --chart-2: var(--md-tertiary);
-  --chart-3: var(--md-secondary);
-  --chart-4: var(--md-outline);
-  --chart-5: var(--md-success);
-  --sidebar: var(--md-surface-container);
+  --sidebar: var(--md-surface);
   --sidebar-foreground: var(--md-on-surface);
 }
 
@@ -129,14 +133,13 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
 
   /* Roles M3 directos: bg-surface-container-high, text-on-surface-variant, etc. */
   --color-surface: var(--md-surface);
+  --color-sidebar: var(--sidebar);
+  --color-sheet-border: var(--md-sheet-border);
+  --color-nav: var(--md-nav);
+  --color-link: var(--md-link);
   --color-on-surface: var(--md-on-surface);
   --color-on-surface-variant: var(--md-on-surface-variant);
   --color-surface-container-lowest: var(--md-surface-container-lowest);
@@ -162,13 +165,15 @@
   --color-inverse-surface: var(--md-inverse-surface);
   --color-inverse-on-surface: var(--md-inverse-on-surface);
 
-  /* Forma M3: small 8, medium 12, large 16, extra-large 28. */
-  --radius-sm: 0.5rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 1rem;
-  --radius-xl: 1.75rem;
+  /* Redondeos generosos al estilo M3, pero contenidos para un panel de trabajo. */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.8rem;
+  --radius-2xl: 0.9rem;
+  --radius-3xl: 1.5rem;
 
-  /* Plano: sin sombras en ningún sitio. La jerarquía se expresa con tonos de superficie. */
+  /* Plano: sin sombras en ningún sitio. La jerarquía se expresa con bordes finos y tonos de superficie. */
   --shadow-*: initial;
   --shadow-2xs: none;
   --shadow-xs: none;
@@ -183,31 +188,27 @@
 @layer base {
   * { @apply border-border outline-ring/50; }
   html { -webkit-font-smoothing: antialiased; }
-  body { @apply bg-background text-foreground font-sans; }
+  body { @apply bg-background text-foreground font-sans; font-size: .89rem; line-height: 1.5; }
+  svg.lucide { stroke-width: 1.8; }
   ::selection { background: var(--md-primary-container); color: var(--md-on-primary-container); }
 }
 
-/* Escala tipográfica M3 (rem). */
-@utility type-display-sm { font-size: 2rem; line-height: 2.5rem; font-weight: 600; letter-spacing: -0.025em; }
-@utility type-headline-md { font-size: 1.5rem; line-height: 2rem; font-weight: 600; letter-spacing: -0.02em; }
-@utility type-headline-sm { font-size: 1.25rem; line-height: 1.75rem; font-weight: 600; letter-spacing: -0.015em; }
-@utility type-title-lg { font-size: 1.125rem; line-height: 1.5rem; font-weight: 600; letter-spacing: -0.01em; }
-@utility type-title-md { font-size: 0.9375rem; line-height: 1.375rem; font-weight: 600; }
-@utility type-title-sm { font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; }
-@utility type-body-lg { font-size: 0.9375rem; line-height: 1.5rem; }
-@utility type-body-md { font-size: 0.875rem; line-height: 1.25rem; }
-@utility type-body-sm { font-size: 0.8125rem; line-height: 1.125rem; }
-@utility type-label-lg { font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; }
-@utility type-label-md { font-size: 0.75rem; line-height: 1rem; font-weight: 500; }
+/* Escala tipográfica (rem). */
+@utility type-display-sm { font-size: clamp(1.7rem,3vw,3.1rem); line-height: 1.1; font-weight: 500; letter-spacing: -0.045em; }
+@utility type-headline-md { font-size: clamp(1.55rem,2vw,1.9rem); line-height: 1.22; font-weight: 620; letter-spacing: -0.045em; }
+@utility type-headline-sm { font-size: 1.3rem; line-height: 1.25; font-weight: 620; letter-spacing: -0.035em; }
+@utility type-title-lg { font-size: 1.1rem; line-height: 1.3; font-weight: 620; letter-spacing: -0.025em; }
+@utility type-title-md { font-size: 1.025rem; line-height: 1.3; font-weight: 620; letter-spacing: -0.025em; }
+@utility type-title-sm { font-size: 0.89rem; line-height: 1.35; font-weight: 590; }
+@utility type-body-lg { font-size: 0.92rem; line-height: 1.55; }
+@utility type-body-md { font-size: 0.86rem; line-height: 1.5; }
+@utility type-body-sm { font-size: 0.78rem; line-height: 1.4; font-weight: 480; }
+@utility type-label-lg { font-size: 0.845rem; line-height: 1.25rem; font-weight: 550; }
+@utility type-label-md { font-size: 0.78rem; line-height: 1rem; font-weight: 520; }
 
 /* Capa de estado M3: tinte del color de contenido al 8% (hover) y 12% (pulsado). */
-@utility state-layer {
-  position: relative;
-  isolation: isolate;
-  &::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: currentColor; opacity: 0; transition: opacity 120ms; pointer-events: none; z-index: -1; }
-  &:hover::before { opacity: 0.08; }
-  &:active::before { opacity: 0.12; }
-}
+@keyframes arrive { from { opacity: 0; transform: translateY(7px); } }
+@utility animate-arrive { animation: arrive .28s var(--ease); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }

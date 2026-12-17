@@ -3,14 +3,14 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { Slot } from "radix-ui"
 import { cn } from "@/lib/utils"
 
-// Etiquetas de estado (M3 "assist chip" compacto): tonos planos, sin bordes salvo `outline`.
+// Etiquetas de estado en píldora con punto de color (estilo Cardan Ops).
 const badgeVariants = cva(
-  "inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-sm px-2 h-6 type-label-md whitespace-nowrap [&>svg]:pointer-events-none [&>svg]:size-3.5",
+  "inline-flex w-fit shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-full px-2.5 py-1 text-[.77rem] leading-none font-[560] tracking-normal whitespace-nowrap [&>svg]:hidden before:size-1.5 before:rounded-full before:bg-current before:content-['']",
   {
     variants: {
       variant: {
         default: "bg-primary-container text-on-primary-container",
-        secondary: "bg-surface-container-highest text-on-surface-variant",
+        secondary: "bg-[#eff2f7] text-[#49546a] dark:bg-surface-container-high dark:text-on-surface-variant",
         success: "bg-success-container text-on-success-container",
         warning: "bg-tertiary-container text-on-tertiary-container",
         destructive: "bg-error-container text-on-error-container",

@@ -46,3 +46,8 @@ admin/                      panel React
 
 ## Pasos que solo puede hacer el usuario
 Crear app de Meta (verificación de empresa, Embedded Signup con coexistence, configuración del webhook), pantalla de consentimiento y credenciales de Google Cloud (Calendar + Places), API key de Anthropic, secretos reales, elegir proyecto Supabase y hosting del panel.
+
+## Fase 2 — Panel solo de configuración (17 dic 2026)
+- El panel es una herramienta de configuración, no de operación: se quitaron Resumen, Conversaciones y Citas (decisión del usuario, por encima del «Visor de conversaciones» del documento). Los datos siguen en la BD.
+- Pantallas: Establecimientos (tabla con estado, WhatsApp, Google Calendar, citas/reseñas/coste del mes, interruptor por salón y pausa global), Alta rápida (3 pasos), ficha del salón (Servicios, Horario, Bot, Probar bot, Conexiones) y Ajustes.
+- Estilo clonado de Cardan Ops (`cardan-studio/apps/ops`): papel gris claro con hoja blanca, barra lateral con pastillas índigo, botones en píldora, tablas con cabecera gris, Geist. Plano, sin sombras; shadcn/ui + lucide.

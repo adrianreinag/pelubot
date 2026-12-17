@@ -51,15 +51,15 @@ export function HoursEditor({ value, onChange }: { value: WeekHours; onChange: (
         const rs = value[d];
         const open = rs.length > 0;
         return (
-          <div key={d} className="grid grid-cols-[7.5rem_1fr] items-start gap-3 border-b border-outline-variant/50 py-3 last:border-0 sm:grid-cols-[9rem_1fr]">
+          <div key={d} className="grid grid-cols-1 items-start gap-2 border-b border-outline-variant py-3 last:border-0 sm:grid-cols-[9rem_1fr] sm:gap-3">
             <label className="flex h-10 items-center gap-3">
               <Switch checked={open} onCheckedChange={(c) => set(d, c ? [{ from: "10:00", to: "14:00" }, { from: "16:00", to: "20:00" }] : [])} aria-label={`${n} abierto`} />
-              <span className="type-body-lg">{n}</span>
+              <span className="type-body-md font-[520]">{n}</span>
             </label>
             {!open ? <span className="flex h-10 items-center type-body-md text-on-surface-variant">Cerrado</span> : (
               <div className="flex flex-wrap items-center gap-2">
                 {rs.map((r, i) => (
-                  <div key={i} className="flex items-center gap-1 rounded-md bg-surface-container p-1">
+                  <div key={i} className="flex items-center gap-1 rounded-2xl border border-outline-variant bg-card p-1">
                     <Input type="time" value={r.from} step={900} onChange={(e) => set(d, rs.map((x, j) => (j === i ? { ...x, from: e.target.value } : x)))} className="h-8 w-[6.5rem] border-0 bg-transparent px-2 tabular-nums" aria-label={`${n}, abre`} />
                     <span className="text-on-surface-variant">–</span>
                     <Input type="time" value={r.to} step={900} onChange={(e) => set(d, rs.map((x, j) => (j === i ? { ...x, to: e.target.value } : x)))} className="h-8 w-[6.5rem] border-0 bg-transparent px-2 tabular-nums" aria-label={`${n}, cierra`} />

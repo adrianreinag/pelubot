@@ -6,21 +6,20 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export function PageHeader({ title, description, actions, back }: { title: ReactNode; description?: ReactNode; actions?: ReactNode; back?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end gap-x-6 gap-y-3 pt-2">
-      <div className="min-w-0 flex-1">
+    <div className="mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+      <div className="min-w-[min(100%,22rem)] flex-1">
         {back}
         <h1 className="type-headline-md text-on-surface">{title}</h1>
-        {description && <p className="mt-1 max-w-[70ch] type-body-lg text-on-surface-variant">{description}</p>}
+        {description && <p className="mt-1.5 max-w-[72ch] text-[.88rem] text-on-surface-variant">{description}</p>}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:[&>*:not([aria-haspopup])]:flex-1">{actions}</div>}
     </div>
   );
 }
 
-// Superficie tonal (M3): la jerarquía se marca con el tono, no con sombras.
-export function Surface({ className, children, tone = "low" }: { className?: string; children: ReactNode; tone?: "lowest" | "low" | "base" | "high" }) {
-  const bg = { lowest: "bg-surface-container-lowest", low: "bg-surface-container-low", base: "bg-surface-container", high: "bg-surface-container-high" }[tone];
-  return <section className={cn("rounded-lg", bg, className)}>{children}</section>;
+// Tarjeta plana: fondo de tarjeta y borde fino, sin sombra.
+export function Surface({ className, children }: { className?: string; children: ReactNode }) {
+  return <section className={cn("rounded-xl border border-outline-variant bg-card", className)}>{children}</section>;
 }
 
 export function SectionTitle({ children, action, className }: { children: ReactNode; action?: ReactNode; className?: string }) {
@@ -35,8 +34,8 @@ export function SectionTitle({ children, action, className }: { children: ReactN
 
 export function EmptyState({ icon: Icon, title, children, action, className }: { icon: React.ElementType; title: string; children?: ReactNode; action?: ReactNode; className?: string }) {
   return (
-    <div className={cn("flex flex-col items-center justify-center gap-3 px-6 py-14 text-center", className)}>
-      <span className="grid size-14 place-items-center rounded-full bg-surface-container-high text-on-surface-variant"><Icon className="size-6" /></span>
+    <div className={cn("flex flex-col items-center justify-center gap-2.5 rounded-xl bg-[#fafafb] px-6 py-12 text-center dark:bg-surface-container-low", className)}>
+      <Icon className="size-6 text-on-surface-variant" />
       <p className="type-title-md text-on-surface">{title}</p>
       {children && <p className="max-w-[46ch] type-body-md text-on-surface-variant">{children}</p>}
       {action && <div className="mt-2">{action}</div>}
@@ -46,7 +45,7 @@ export function EmptyState({ icon: Icon, title, children, action, className }: {
 
 export function ErrorState({ error, retry, className }: { error: unknown; retry?: () => void; className?: string }) {
   return (
-    <div className={cn("flex items-start gap-3 rounded-lg bg-error-container p-4 text-on-error-container", className)} role="alert">
+    <div className={cn("flex items-start gap-3 rounded-xl bg-error-container p-4 text-on-error-container", className)} role="alert">
       <AlertCircle className="mt-0.5 size-5 shrink-0" />
       <div className="flex-1">
         <p className="type-title-sm">No se han podido cargar los datos</p>

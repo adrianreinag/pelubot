@@ -1,18 +1,8 @@
-import { formatDistanceToNowStrict, isToday, isYesterday, format, differenceInMinutes } from "date-fns";
+import { formatDistanceToNowStrict, format, differenceInMinutes } from "date-fns";
 import { es } from "date-fns/locale";
 
 export const fmtRelative = (d: string | Date | null | undefined) =>
   d ? formatDistanceToNowStrict(new Date(d), { addSuffix: true, locale: es }) : "—";
-
-// Hora para la bandeja: "17:42", "ayer", "lun", "12 dic".
-export function fmtInbox(d: string | null | undefined): string {
-  if (!d) return "";
-  const date = new Date(d);
-  if (isToday(date)) return format(date, "HH:mm");
-  if (isYesterday(date)) return "ayer";
-  if (Date.now() - date.getTime() < 6 * 86400_000) return format(date, "EEE", { locale: es });
-  return format(date, "d MMM", { locale: es });
-}
 
 export const fmtTime = (d: string | Date) => format(new Date(d), "HH:mm");
 export const fmtDay = (d: string | Date) => format(new Date(d), "EEEE d 'de' MMMM", { locale: es });
@@ -33,8 +23,3 @@ export function initials(name: string | null | undefined, fallback = "?"): strin
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join("");
 }
 
-export function phonePretty(p: string): string {
-  if (p.startsWith("prueba-")) return "Conversación de prueba";
-  const m = /^34(\d{3})(\d{3})(\d{3})$/.exec(p);
-  return m ? `+34 ${m[1]} ${m[2]} ${m[3]}` : `+${p}`;
-}

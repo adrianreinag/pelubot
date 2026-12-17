@@ -15,18 +15,18 @@ export default function Connect() {
     <div className="grid min-h-dvh place-items-center bg-surface px-5 py-10">
       <div className="w-full max-w-md">
         <div className="mb-8 flex items-center gap-3"><BrandMark /><span className="type-title-lg">pelubot</span></div>
-        <div className="rounded-xl bg-surface-container-low p-7">
+        <div className="rounded-2xl border border-outline-variant bg-card p-7">
           {info.isLoading && <Loader2 className="size-6 animate-spin text-primary" />}
           {info.error && (
             <div className="flex flex-col items-start gap-3">
-              <span className="grid size-12 place-items-center rounded-full bg-error-container text-on-error-container"><LinkIcon className="size-5" /></span>
+              <span className="grid size-12 place-items-center rounded-xl bg-error-container text-on-error-container"><LinkIcon className="size-5" /></span>
               <h1 className="type-headline-sm">Este enlace ya no sirve</h1>
               <p className="type-body-md text-on-surface-variant">Los enlaces caducan a las 24 horas y solo se pueden usar una vez. Pide uno nuevo a quien te lo envió.</p>
             </div>
           )}
           {info.data && (done ? (
             <div className="flex flex-col items-start gap-3">
-              <span className="grid size-12 place-items-center rounded-full bg-success-container text-on-success-container"><CheckCircle2 className="size-6" /></span>
+              <span className="grid size-12 place-items-center rounded-xl bg-success-container text-on-success-container"><CheckCircle2 className="size-6" /></span>
               <h1 className="type-headline-sm">WhatsApp conectado</h1>
               <p className="type-body-md text-on-surface-variant">Sigue usando la app WhatsApp Business como siempre. Ya puedes cerrar esta página.</p>
             </div>

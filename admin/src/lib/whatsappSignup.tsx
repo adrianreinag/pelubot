@@ -41,7 +41,7 @@ export function ConnectWhatsApp(props: { tenantId?: string; linkToken?: string; 
 
   if (!appId || !configId) {
     return (
-      <div className="flex gap-3 rounded-md bg-tertiary-container p-4 text-on-tertiary-container">
+      <div className="flex gap-3 rounded-xl bg-tertiary-container p-4 text-on-tertiary-container">
         <TriangleAlert className="mt-0.5 size-5 shrink-0" />
         <p className="type-body-md">Falta configurar la app de Meta. Añade <code>VITE_META_APP_ID</code> y <code>VITE_META_CONFIG_ID</code> en <code>admin/.env.local</code> y reinicia el panel.</p>
       </div>

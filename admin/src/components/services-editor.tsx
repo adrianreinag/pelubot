@@ -19,7 +19,7 @@ export function ServicesEditor({ value, onChange }: { value: Service[]; onChange
         <span /><span>Servicio</span><span>Duración</span><span>Precio</span><span />
       </div>
       {value.map((s, i) => (
-        <div key={i} className="grid grid-cols-[1fr_auto] items-center gap-2 rounded-md bg-surface-container p-2 sm:grid-cols-[1.5rem_1fr_9rem_7rem_2.5rem] sm:gap-3 sm:bg-transparent sm:p-0">
+        <div key={i} className="grid grid-cols-[1fr_auto] items-center gap-2 rounded-xl border border-outline-variant bg-surface-container-low p-2 sm:grid-cols-[1.5rem_1fr_9rem_7rem_2.5rem] sm:gap-3 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0">
           <GripVertical className="hidden size-4 text-outline sm:block" aria-hidden />
           <Input value={s.name} onChange={(e) => set(i, { name: e.target.value })} placeholder="Corte mujer" aria-label="Nombre del servicio" aria-invalid={dupes.has(s.name.trim().toLowerCase()) || !s.name.trim()} className="col-span-2 sm:col-span-1" />
           <Select value={String(s.duration_min)} onValueChange={(v) => set(i, { duration_min: Number(v) })}>

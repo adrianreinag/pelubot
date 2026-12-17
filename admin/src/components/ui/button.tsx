@@ -3,25 +3,25 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { Slot } from "radix-ui"
 import { cn } from "@/lib/utils"
 
-// Botones Material 3: forma de píldora, planos, con capa de estado (state-layer) en vez de sombras.
+// Botones en píldora, planos (estilo Cardan Ops): tonal por defecto en acciones secundarias, índigo para la principal.
 const buttonVariants = cva(
-  "state-layer inline-flex shrink-0 items-center justify-center gap-2 rounded-full type-label-lg whitespace-nowrap transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-40 aria-invalid:ring-destructive/30 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-[18px]",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-transparent type-label-lg whitespace-nowrap transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30 disabled:pointer-events-none disabled:opacity-45 aria-invalid:ring-destructive/30 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground",
-        tonal: "bg-secondary-container text-on-secondary-container",
-        destructive: "bg-error text-[var(--md-on-error)]",
-        outline: "border border-outline text-primary bg-transparent",
-        secondary: "bg-surface-container-high text-on-surface",
-        ghost: "text-primary bg-transparent",
-        link: "text-primary underline-offset-4 hover:underline before:hidden",
+        default: "bg-primary text-primary-foreground hover:bg-primary/90 active:bg-primary/85",
+        tonal: "bg-primary-container text-on-primary-container hover:bg-secondary-container active:bg-secondary-container",
+        destructive: "bg-error-container text-on-error-container hover:bg-error-container/80",
+        outline: "border-outline bg-card text-on-surface hover:bg-surface",
+        secondary: "bg-surface-container text-on-surface hover:bg-surface-container-high",
+        ghost: "text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface",
+        link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
-        default: "h-10 px-6 has-[>svg]:pl-4",
-        xs: "h-7 gap-1 px-3 type-label-md [&_svg:not([class*='size-'])]:size-3.5",
-        sm: "h-8 gap-1.5 px-4 has-[>svg]:pl-3",
-        lg: "h-12 px-8 has-[>svg]:pl-6",
+        default: "h-10 px-4",
+        xs: "h-7 gap-1 px-2.5 type-label-md [&_svg:not([class*='size-'])]:size-3.5",
+        sm: "h-8 gap-1.5 px-3 text-[.81rem]",
+        lg: "h-12 px-6",
         icon: "size-10",
         "icon-xs": "size-7 [&_svg:not([class*='size-'])]:size-3.5",
         "icon-sm": "size-8",
