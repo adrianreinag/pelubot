@@ -40,7 +40,7 @@ function AccountMenu({ email, mini }: { email: string; mini?: boolean }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button className={cn("flex min-h-12 w-full items-center gap-3 rounded-full p-1.5 text-left outline-none transition-colors hover:bg-surface-container-high focus-visible:ring-2 focus-visible:ring-ring", mini && "justify-center")} aria-label="Tu cuenta">
+        <button className={cn("flex min-h-12 w-full items-center gap-3 rounded-full p-1.5 text-left outline-none transition-colors hover:bg-surface-container-high focus-visible:ring-2 focus-visible:ring-ring", mini && "mx-auto size-12 min-h-0 justify-center p-0")} aria-label="Tu cuenta">
           <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary-container text-[.8rem] font-[640] text-[var(--md-link)]">{initials(email.split("@")[0])}</span>
           {!mini && <>
             <span className="min-w-0 flex-1 leading-tight">
@@ -68,15 +68,15 @@ function AccountMenu({ email, mini }: { email: string; mini?: boolean }) {
 function NavLinks({ mini, onNavigate }: { mini?: boolean; onNavigate?: () => void }) {
   const { pathname } = useLocation();
   return (
-    <nav className="grid gap-1 p-1" aria-label="Navegación principal">
-      <small className={cn("mx-3 mb-2 type-body-sm text-on-surface-variant", mini && "invisible")}>Panel</small>
+    <nav className={cn("grid gap-1 p-1", mini && "justify-items-center")} aria-label="Navegación principal">
+      <small className={cn("mx-3 mb-2 type-body-sm text-on-surface-variant", mini && "mx-0 h-px w-6 self-center overflow-hidden bg-outline-variant text-transparent")}>Panel</small>
       {NAV.map(({ to, label, icon: Icon, match }) => {
         const active = match(pathname);
         return (
           <NavLink key={to} to={to} onClick={onNavigate} aria-current={active ? "page" : undefined} title={label}
             className={cn("flex min-h-9 items-center gap-3 rounded-full px-3 py-2 text-[.875rem] font-[480] whitespace-nowrap text-nav outline-none transition-colors hover:bg-surface-container-high hover:text-on-surface hover:no-underline focus-visible:ring-2 focus-visible:ring-ring",
               active && "bg-primary-container font-[560] text-on-primary-container hover:bg-primary-container hover:text-on-primary-container",
-              mini && "justify-center px-0")}>
+              mini && "size-10 min-h-0 justify-center rounded-xl p-0")}>
             <Icon className={cn("size-[17px] shrink-0", active && "text-primary")} />
             {!mini && <span>{label}</span>}
           </NavLink>
@@ -155,9 +155,9 @@ export function AppShell({ email }: { email: string }) {
   return (
     <div className="min-h-dvh bg-surface md:flex md:p-[9px] md:pl-0">
       {/* Barra lateral sobre el papel */}
-      <aside className={cn("sticky top-[9px] hidden h-[calc(100dvh-18px)] shrink-0 flex-col px-3 pt-4 pb-2 transition-[width] duration-300 ease-[var(--ease)] md:flex", mini ? "w-[72px]" : "w-[242px]")}>
+      <aside className={cn("sticky top-[9px] hidden h-[calc(100dvh-18px)] shrink-0 flex-col overflow-hidden pt-4 pb-2 transition-[width] duration-300 ease-[var(--ease)] md:flex", mini ? "w-[72px] px-2" : "w-[242px] px-3")}>
         <div className={cn("px-3", mini && "flex justify-center px-0")}><Brand mini={mini} /></div>
-        <div className="mt-8 min-h-0 overflow-y-auto"><NavLinks mini={mini} /></div>
+        <div className="mt-8 min-h-0 overflow-x-hidden overflow-y-auto [scrollbar-width:none]"><NavLinks mini={mini} /></div>
         <div className="mt-auto"><AccountMenu email={email} mini={mini} /></div>
       </aside>
 
