@@ -21,6 +21,7 @@ export interface Outcome {
   reply?: string;
   toolCalls?: ToolCallLog[];
   tokens?: { in: number; out: number };
+  llmError?: string;
 }
 
 export async function handleEvent(db: Db, tenant: Row, ev: InboundEvent, opts: { now?: Date; sandbox?: boolean } = {}): Promise<Outcome> {
@@ -80,7 +81,8 @@ async function respond(db: Db, tenant: Row, conv: Row, now: Date, sandbox: boole
 
   if (failure || !text) {
     text = FALLBACK;
-    await db.from("conversations").update({
+    // En el simulador no se marca la conversación: así se puede seguir probando tras corregir la configuración.
+    if (!sandbox) await db.from("conversations").update({
       needs_human: true, handoff_reason: failure ? `Error del modelo: ${failure.slice(0, 160)}` : "El modelo no devolvió respuesta",
       bot_paused_until: pauseUntil(now, tenant.bot_pause_minutes).toISOString(),
     }).eq("id", conv.id);
@@ -104,5 +106,5 @@ async function respond(db: Db, tenant: Row, conv: Row, now: Date, sandbox: boole
     conversation_id: conv.id, tenant_id: tenant.id, role: "assistant", content: text, wa_message_id: waId ?? null,
     tool_calls: toolCalls.length ? toolCalls : null, tokens_in: tokensIn, tokens_out: tokensOut, tokens_used: tokensIn + tokensOut,
   });
-  return { status: "replied", reply: text, toolCalls, tokens: { in: tokensIn, out: tokensOut } };
+  return { status: "replied", reply: text, toolCalls, tokens: { in: tokensIn, out: tokensOut }, llmError: failure ?? (text === FALLBACK ? "El modelo no devolvió texto" : undefined) };
 }

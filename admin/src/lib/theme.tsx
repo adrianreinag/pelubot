@@ -1,0 +1,18 @@
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+
+type Theme = "light" | "dark" | "system";
+const Ctx = createContext<{ theme: Theme; setTheme: (t: Theme) => void }>({ theme: "system", setTheme: () => {} });
+
+export function ThemeProvider({ children }: { children: ReactNode }) {
+  const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem("pelubot-theme") as Theme) ?? "system");
+  useEffect(() => {
+    localStorage.setItem("pelubot-theme", theme);
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const apply = () => document.documentElement.classList.toggle("dark", theme === "dark" || (theme === "system" && mq.matches));
+    apply();
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, [theme]);
+  return <Ctx.Provider value={{ theme, setTheme }}>{children}</Ctx.Provider>;
+}
+export const useTheme = () => useContext(Ctx);

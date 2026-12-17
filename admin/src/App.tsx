@@ -1,62 +1,75 @@
-import { useEffect, useState } from "react";
-import type { Session } from "@supabase/supabase-js";
-import { supabase } from "./lib/supabase";
-import Login from "./pages/Login";
-import Wizard from "./pages/Wizard";
-import Tenants from "./pages/Tenants";
-import Conversations from "./pages/Conversations";
-import Connect from "./pages/Connect";
+import { Navigate, Route, Routes } from "react-router";
+import { Loader2 } from "lucide-react";
+import { useIsAdmin, useSession } from "@/hooks/use-auth";
+import { AppShell } from "@/components/app-shell";
+import { Button } from "@/components/ui/button";
+import { supabase } from "@/lib/supabase";
+import Login from "@/pages/login";
+import Connect from "@/pages/connect";
+import Overview from "@/pages/overview";
+import Conversations from "@/pages/conversations";
+import Bookings from "@/pages/bookings";
+import Tenants from "@/pages/tenants";
+import TenantDetail from "@/pages/tenant-detail";
+import Onboarding from "@/pages/onboarding";
+import Settings from "@/pages/settings";
+import NotFound from "@/pages/not-found";
 
-type Tab = "wizard" | "tenants" | "conversations";
+function Splash() {
+  return <div className="grid min-h-dvh place-items-center bg-surface"><Loader2 className="size-6 animate-spin text-primary" /></div>;
+}
+
+function Guarded() {
+  const { session, ready } = useSession();
+  const admin = useIsAdmin(!!session);
+  if (!ready || (session && admin.isLoading)) return <Splash />;
+  if (!session) return <Login />;
+  if (!admin.data) {
+    return (
+      <div className="grid min-h-dvh place-items-center bg-surface px-6">
+        <div className="max-w-md rounded-xl bg-surface-container-high p-8">
+          <h1 className="type-headline-sm">Este email no tiene acceso</h1>
+          <p className="mt-2 type-body-md text-on-surface-variant">{session.user.email} no está en la lista de administradores. Pide a un administrador que te añada desde Ajustes.</p>
+          <Button className="mt-6" variant="tonal" onClick={() => supabase.auth.signOut()}>Usar otro email</Button>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <Routes>
+      <Route element={<AppShell email={session.user.email ?? ""} />}>
+        <Route index element={<Overview />} />
+        <Route path="conversaciones" element={<Conversations />} />
+        <Route path="conversaciones/:id" element={<Conversations />} />
+        <Route path="citas" element={<Bookings />} />
+        <Route path="peluquerias" element={<Tenants />} />
+        <Route path="peluquerias/:id" element={<TenantDetail />} />
+        <Route path="peluquerias/:id/:tab" element={<TenantDetail />} />
+        <Route path="alta" element={<Onboarding />} />
+        <Route path="alta/:id" element={<Onboarding />} />
+        <Route path="ajustes" element={<Settings />} />
+        <Route path="*" element={<NotFound />} />
+      </Route>
+    </Routes>
+  );
+}
 
 export default function App() {
-  // Página pública del enlace temporal de un solo uso: /connect/<token>
-  const m = /^\/connect\/([A-Za-z0-9]+)$/.exec(window.location.pathname);
-  if (m) return <Connect token={m[1]} />;
-
-  const [session, setSession] = useState<Session | null>(null);
-  const [ready, setReady] = useState(false);
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [tab, setTab] = useState<Tab>("tenants");
-  const [wizardTenant, setWizardTenant] = useState<string | null>(new URLSearchParams(window.location.search).get("tenant"));
-
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => { setSession(data.session); setReady(true); });
-    const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
-    return () => data.subscription.unsubscribe();
-  }, []);
-
-  useEffect(() => {
-    if (!session) { setIsAdmin(false); return; }
-    supabase.rpc("is_admin").then(({ data }) => setIsAdmin(data === true));
-  }, [session]);
-
-  useEffect(() => { if (wizardTenant && session) setTab("wizard"); }, [wizardTenant, session]);
-
-  if (!ready) return null;
-  if (!session) return <Login />;
-  if (!isAdmin) return <main><div className="card"><p className="warn">Tu email ({session.user.email}) no está autorizado.</p><button onClick={() => supabase.auth.signOut()}>Salir</button></div></main>;
-
   return (
-    <>
-      <header>
-        <h1>pelubot</h1>
-        <nav>
-          {(["tenants", "conversations", "wizard"] as Tab[]).map((t) => (
-            <button key={t} className={tab === t ? "on" : ""} onClick={() => setTab(t)}>
-              {{ tenants: "Establecimientos", conversations: "Conversaciones", wizard: "Alta rápida" }[t]}
-            </button>
-          ))}
-        </nav>
-        <span className="spacer" />
-        <span>{session.user.email}</span>
-        <button className="ghost" onClick={() => supabase.auth.signOut()}>Salir</button>
-      </header>
-      <main>
-        {tab === "wizard" && <Wizard initialTenantId={wizardTenant} onFinish={() => { setWizardTenant(null); window.history.replaceState({}, "", "/"); setTab("tenants"); }} />}
-        {tab === "tenants" && <Tenants onContinueSetup={(id) => { setWizardTenant(id); setTab("wizard"); }} />}
-        {tab === "conversations" && <Conversations />}
-      </main>
-    </>
+    <Routes>
+      {/* Enlace temporal de un solo uso para que el dueño conecte su WhatsApp. Público. */}
+      <Route path="/connect/:token" element={<Connect />} />
+      {/* Vuelta de Google OAuth: el backend redirige a /?google=ok&tenant=... */}
+      <Route path="/*" element={<GoogleReturn><Guarded /></GoogleReturn>} />
+    </Routes>
   );
+}
+
+function GoogleReturn({ children }: { children: React.ReactNode }) {
+  const p = new URLSearchParams(window.location.search);
+  const tenant = p.get("tenant");
+  if (p.get("google") && tenant && window.location.pathname === "/") {
+    return <Navigate to={`/alta/${tenant}?google=${p.get("google")}${p.get("reason") ? `&reason=${encodeURIComponent(p.get("reason")!)}` : ""}`} replace />;
+  }
+  return <>{children}</>;
 }

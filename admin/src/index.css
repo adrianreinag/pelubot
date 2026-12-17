@@ -1,0 +1,214 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/geist";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Paleta corporativa: neutros (zinc) + azul. Roles con nombres de Material 3 para mantener la jerarquía tonal. */
+:root {
+  --md-primary: #1d4ed8;
+  --md-on-primary: #ffffff;
+  --md-primary-container: #dbe4ff;
+  --md-on-primary-container: #12358f;
+  --md-secondary: #52525b;
+  --md-on-secondary: #ffffff;
+  --md-secondary-container: #e6ecfd;
+  --md-on-secondary-container: #1e3a8a;
+  --md-tertiary: #a15c07;
+  --md-on-tertiary: #ffffff;
+  --md-tertiary-container: #fdf0d5;
+  --md-on-tertiary-container: #713f12;
+  --md-error: #c62828;
+  --md-on-error: #ffffff;
+  --md-error-container: #fde4e4;
+  --md-on-error-container: #8c1d1d;
+  --md-success: #15803d;
+  --md-success-container: #dcf3e4;
+  --md-on-success-container: #14532d;
+  --md-surface: #ffffff;
+  --md-on-surface: #18181b;
+  --md-surface-variant: #f4f4f5;
+  --md-on-surface-variant: #52525b;
+  --md-surface-container-lowest: #ffffff;
+  --md-surface-container-low: #fafafa;
+  --md-surface-container: #f4f4f5;
+  --md-surface-container-high: #ececee;
+  --md-surface-container-highest: #e4e4e7;
+  --md-outline: #a1a1aa;
+  --md-outline-variant: #e4e4e7;
+  --md-inverse-surface: #27272a;
+  --md-inverse-on-surface: #fafafa;
+  --md-inverse-primary: #9db4ff;
+
+  --radius: 0.75rem;
+}
+
+.dark {
+  --md-primary: #8fa8ff;
+  --md-on-primary: #0b1f5c;
+  --md-primary-container: #1e3275;
+  --md-on-primary-container: #dbe4ff;
+  --md-secondary: #a1a1aa;
+  --md-on-secondary: #18181b;
+  --md-secondary-container: #1f2a44;
+  --md-on-secondary-container: #c7d4ff;
+  --md-tertiary: #f2b54a;
+  --md-on-tertiary: #3d2600;
+  --md-tertiary-container: #3d2f12;
+  --md-on-tertiary-container: #fbdc9f;
+  --md-error: #ff8a80;
+  --md-on-error: #5c0b0b;
+  --md-error-container: #4a1717;
+  --md-on-error-container: #ffd2d2;
+  --md-success: #5fd38a;
+  --md-success-container: #133a24;
+  --md-on-success-container: #b8f0cb;
+  --md-surface: #0f0f11;
+  --md-on-surface: #f4f4f5;
+  --md-surface-variant: #1c1c1f;
+  --md-on-surface-variant: #a1a1aa;
+  --md-surface-container-lowest: #0a0a0b;
+  --md-surface-container-low: #151517;
+  --md-surface-container: #1b1b1e;
+  --md-surface-container-high: #232327;
+  --md-surface-container-highest: #2c2c31;
+  --md-outline: #71717a;
+  --md-outline-variant: #2c2c31;
+  --md-inverse-surface: #f4f4f5;
+  --md-inverse-on-surface: #18181b;
+  --md-inverse-primary: #1d4ed8;
+}
+
+/* Roles M3 -> variables que esperan los componentes de shadcn/ui. */
+:root, .dark {
+  --background: var(--md-surface);
+  --foreground: var(--md-on-surface);
+  --card: var(--md-surface-container-low);
+  --card-foreground: var(--md-on-surface);
+  --popover: var(--md-surface-container);
+  --popover-foreground: var(--md-on-surface);
+  --primary: var(--md-primary);
+  --primary-foreground: var(--md-on-primary);
+  --secondary: var(--md-secondary-container);
+  --secondary-foreground: var(--md-on-secondary-container);
+  --muted: var(--md-surface-container-high);
+  --muted-foreground: var(--md-on-surface-variant);
+  --accent: var(--md-secondary-container);
+  --accent-foreground: var(--md-on-secondary-container);
+  --destructive: var(--md-error);
+  --border: var(--md-outline-variant);
+  --input: var(--md-outline-variant);
+  --ring: var(--md-primary);
+  --chart-1: var(--md-primary);
+  --chart-2: var(--md-tertiary);
+  --chart-3: var(--md-secondary);
+  --chart-4: var(--md-outline);
+  --chart-5: var(--md-success);
+  --sidebar: var(--md-surface-container);
+  --sidebar-foreground: var(--md-on-surface);
+}
+
+@theme inline {
+  --font-sans: "Geist Variable", system-ui, sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  /* Roles M3 directos: bg-surface-container-high, text-on-surface-variant, etc. */
+  --color-surface: var(--md-surface);
+  --color-on-surface: var(--md-on-surface);
+  --color-on-surface-variant: var(--md-on-surface-variant);
+  --color-surface-container-lowest: var(--md-surface-container-lowest);
+  --color-surface-container-low: var(--md-surface-container-low);
+  --color-surface-container: var(--md-surface-container);
+  --color-surface-container-high: var(--md-surface-container-high);
+  --color-surface-container-highest: var(--md-surface-container-highest);
+  --color-primary-container: var(--md-primary-container);
+  --color-on-primary-container: var(--md-on-primary-container);
+  --color-secondary-container: var(--md-secondary-container);
+  --color-on-secondary-container: var(--md-on-secondary-container);
+  --color-tertiary: var(--md-tertiary);
+  --color-tertiary-container: var(--md-tertiary-container);
+  --color-on-tertiary-container: var(--md-on-tertiary-container);
+  --color-error: var(--md-error);
+  --color-error-container: var(--md-error-container);
+  --color-on-error-container: var(--md-on-error-container);
+  --color-success: var(--md-success);
+  --color-success-container: var(--md-success-container);
+  --color-on-success-container: var(--md-on-success-container);
+  --color-outline: var(--md-outline);
+  --color-outline-variant: var(--md-outline-variant);
+  --color-inverse-surface: var(--md-inverse-surface);
+  --color-inverse-on-surface: var(--md-inverse-on-surface);
+
+  /* Forma M3: small 8, medium 12, large 16, extra-large 28. */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.75rem;
+
+  /* Plano: sin sombras en ningún sitio. La jerarquía se expresa con tonos de superficie. */
+  --shadow-*: initial;
+  --shadow-2xs: none;
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --shadow-xl: none;
+  --shadow-2xl: none;
+}
+
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  html { -webkit-font-smoothing: antialiased; }
+  body { @apply bg-background text-foreground font-sans; }
+  ::selection { background: var(--md-primary-container); color: var(--md-on-primary-container); }
+}
+
+/* Escala tipográfica M3 (rem). */
+@utility type-display-sm { font-size: 2rem; line-height: 2.5rem; font-weight: 600; letter-spacing: -0.025em; }
+@utility type-headline-md { font-size: 1.5rem; line-height: 2rem; font-weight: 600; letter-spacing: -0.02em; }
+@utility type-headline-sm { font-size: 1.25rem; line-height: 1.75rem; font-weight: 600; letter-spacing: -0.015em; }
+@utility type-title-lg { font-size: 1.125rem; line-height: 1.5rem; font-weight: 600; letter-spacing: -0.01em; }
+@utility type-title-md { font-size: 0.9375rem; line-height: 1.375rem; font-weight: 600; }
+@utility type-title-sm { font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; }
+@utility type-body-lg { font-size: 0.9375rem; line-height: 1.5rem; }
+@utility type-body-md { font-size: 0.875rem; line-height: 1.25rem; }
+@utility type-body-sm { font-size: 0.8125rem; line-height: 1.125rem; }
+@utility type-label-lg { font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; }
+@utility type-label-md { font-size: 0.75rem; line-height: 1rem; font-weight: 500; }
+
+/* Capa de estado M3: tinte del color de contenido al 8% (hover) y 12% (pulsado). */
+@utility state-layer {
+  position: relative;
+  isolation: isolate;
+  &::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: currentColor; opacity: 0; transition: opacity 120ms; pointer-events: none; z-index: -1; }
+  &:hover::before { opacity: 0.08; }
+  &:active::before { opacity: 0.12; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

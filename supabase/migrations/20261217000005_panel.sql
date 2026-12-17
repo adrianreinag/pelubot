@@ -86,3 +86,14 @@ begin
     execute format('grant execute on function public.%s to authenticated', f);
   end loop;
 end $$;
+
+-- Alta sin Google Places (p. ej. negocio sin ficha o sin API key): datos básicos a mano.
+create or replace function public.set_tenant_basics(p_id uuid, p_name text, p_address text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'forbidden'; end if;
+  if coalesce(trim(p_name), '') = '' then raise exception 'El nombre es obligatorio'; end if;
+  update public.tenants set name = trim(p_name), address = nullif(trim(p_address), ''), onboarding_places_done = true where id = p_id;
+end $$;
+revoke all on function public.set_tenant_basics(uuid, text, text) from public, anon;
+grant execute on function public.set_tenant_basics(uuid, text, text) to authenticated;
