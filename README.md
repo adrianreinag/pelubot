@@ -49,3 +49,6 @@ Y ejecuta `get_advisors` (seguridad) del proyecto.
 - Ecos: se ignoran los ecos que coinciden con la última respuesta del bot (evita autopausarse).
 - Precios del LLM en el panel (`admin/src/lib/supabase.ts`) son orientativos: ajústalos a la tarifa vigente.
 - El payload exacto de `smb_message_echoes` se parsea de forma tolerante; confírmalo con un mensaje real en la primera prueba.
+
+## Licencia
+Copyright (c) 2026 Adrián Reina Gálvez. Publicado bajo la [PolyForm Noncommercial License 1.0.0](LICENSE.md): puedes ver, modificar y usar el código solo con fines **no comerciales**. Cualquier uso comercial (venderlo, ofrecerlo como servicio o usarlo en un negocio) requiere permiso expreso del autor; escríbeme a través de [GitHub](https://github.com/adrianreinag) si te interesa.
