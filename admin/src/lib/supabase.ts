@@ -2,7 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 
 export const supabase = createClient(
   import.meta.env.VITE_SUPABASE_URL ?? "http://127.0.0.1:54421",
-  import.meta.env.VITE_SUPABASE_ANON_KEY ?? "",
+  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? "",
 );
 
 // Llama a una Edge Function con el JWT del admin y devuelve un error legible.
