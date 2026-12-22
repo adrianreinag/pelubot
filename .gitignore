@@ -12,3 +12,4 @@ supabase/.branches/
 
 # Vídeos (solo en local)
 *.mp4
+.vercel
