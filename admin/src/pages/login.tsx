@@ -21,7 +21,7 @@ export default function Login() {
   return (
     <div className="grid min-h-dvh bg-surface lg:grid-cols-[1fr_1.1fr]">
       <div className="flex flex-col justify-between border-b border-outline-variant bg-card p-8 lg:border-r lg:border-b-0 lg:p-14">
-        <div className="flex items-center gap-2.5"><BrandMark /><span className="type-title-md">pelubot</span></div>
+        <div className="flex items-center gap-2.5"><BrandMark /><span className="type-title-md">Cardan Agents</span></div>
         <div className="my-12 lg:my-0">
           <p className="type-display-sm max-w-[18ch]">El bot de citas de tus peluquerías, configurado desde un sitio.</p>
           <p className="mt-4 max-w-[48ch] type-body-lg text-on-surface-variant">Da de alta salones nuevos en tres pasos, ajusta sus servicios y el tono del bot, y vigila que WhatsApp y Google Calendar sigan conectados.</p>

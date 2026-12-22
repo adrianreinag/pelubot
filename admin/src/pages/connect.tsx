@@ -14,7 +14,7 @@ export default function Connect() {
   return (
     <div className="grid min-h-dvh place-items-center bg-surface px-5 py-10">
       <div className="w-full max-w-md">
-        <div className="mb-8 flex items-center gap-3"><BrandMark /><span className="type-title-lg">pelubot</span></div>
+        <div className="mb-8 flex items-center gap-3"><BrandMark /><span className="type-title-lg">Cardan Agents</span></div>
         <div className="rounded-2xl border border-outline-variant bg-card p-7">
           {info.isLoading && <Loader2 className="size-6 animate-spin text-primary" />}
           {info.error && (

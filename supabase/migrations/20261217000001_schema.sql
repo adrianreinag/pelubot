@@ -1,4 +1,4 @@
--- Esquema multi-tenant de pelubot. Todo cuelga de tenants(id).
+-- Esquema multi-tenant de Cardan Agents. Todo cuelga de tenants(id).
 create extension if not exists pgcrypto;
 create extension if not exists btree_gist;
 

@@ -1,4 +1,4 @@
-# pelubot
+# Cardan Agents
 
 Bot de WhatsApp para peluquerías: responde dudas, consulta huecos, reserva/cambia/cancela citas en Google Calendar, pide reseñas de 5 estrellas y se calla 30 min cuando el dueño escribe desde su móvil (*coexistence* de Meta). Todo corre en Supabase; el panel (`admin/`) es solo para el administrador.
 
@@ -18,7 +18,7 @@ npx supabase functions serve --env-file supabase/functions/.env --no-verify-jwt
 cd admin && cp .env.example .env.local && npm install && npm run dev   # http://127.0.0.1:5173
 node --test supabase/functions/_shared/shared.test.ts   # tests (Node >= 22.18)
 ```
-En local (API en el puerto 54421, Studio en 54423) se entra con `admin@example.com` / `pelubot-local` (seed). El registro público está cerrado: los administradores se crean desde Ajustes.
+En local (API en el puerto 54421, Studio en 54423) se entra con `admin@example.com` / `cardan-agents-local` (seed). El registro público está cerrado: los administradores se crean desde Ajustes.
 
 ## Despliegue (cuando decidas el proyecto de Supabase)
 ```bash

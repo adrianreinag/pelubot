@@ -28,9 +28,9 @@ export function BrandMark({ className }: { className?: string }) {
 
 function Brand({ mini }: { mini?: boolean }) {
   return (
-    <Link to="/" className="flex w-fit items-center gap-2.5 rounded-lg text-[1.05rem] font-[750] tracking-[-0.05em] outline-none hover:no-underline focus-visible:ring-2 focus-visible:ring-ring" aria-label="pelubot, establecimientos">
+    <Link to="/" className="flex w-fit items-center gap-2.5 rounded-lg text-[1.05rem] font-[750] tracking-[-0.05em] outline-none hover:no-underline focus-visible:ring-2 focus-visible:ring-ring" aria-label="Cardan Agents, establecimientos">
       <BrandMark />
-      {!mini && <span>pelubot</span>}
+      {!mini && <span>Cardan Agents</span>}
     </Link>
   );
 }
@@ -130,7 +130,7 @@ function Breadcrumb() {
   const Icon = section.icon;
   return (
     <div className="flex min-w-0 items-center gap-2 border-l border-outline-variant pl-4 type-body-md font-[510] text-on-surface max-md:border-0 max-md:pl-0">
-      <Link to="/" className="font-[440] text-on-surface-variant hover:text-on-surface hover:no-underline max-md:hidden">pelubot</Link>
+      <Link to="/" className="font-[440] text-on-surface-variant hover:text-on-surface hover:no-underline max-md:hidden">Cardan Agents</Link>
       <ChevronRight className="size-3.5 text-outline max-md:hidden" />
       {tenant ? (
         <>
@@ -149,8 +149,8 @@ export function AppShell({ email }: { email: string }) {
   const { id } = useParams();
   const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState(false);
-  const [mini, setMini] = useState(() => { try { return localStorage.getItem("pelubot.compact") === "1"; } catch { return false; } });
-  const toggleMini = () => { setMini(!mini); try { localStorage.setItem("pelubot.compact", mini ? "0" : "1"); } catch { /* sin almacenamiento */ } };
+  const [mini, setMini] = useState(() => { try { return localStorage.getItem("cardan-agents.compact") === "1"; } catch { return false; } });
+  const toggleMini = () => { setMini(!mini); try { localStorage.setItem("cardan-agents.compact", mini ? "0" : "1"); } catch { /* sin almacenamiento */ } };
 
   return (
     <div className="min-h-dvh bg-surface md:flex md:p-[9px] md:pl-0">

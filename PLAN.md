@@ -1,11 +1,11 @@
-# Plan de construcción de pelubot
+# Plan de construcción de Cardan Agents
 
 Fuente: documento «Bot de WhatsApp para citas de peluquerías» (https://claude.ai/artifact/EnfXPgurRC7j3hYEK7gGRU).
 
 ## Decisiones tomadas
 - LLM: Anthropic `claude-haiku-5-5` detrás de un adaptador (`_shared/llm.ts`).
 - Supabase: solo local por ahora (`supabase start`, Docker); despliegue en una fase posterior.
-- GitHub: repo privado `pelubot` (cuenta `adrianreinag`); se crea y se empuja solo con confirmación.
+- GitHub: repo público `cardan-agents` (cuenta `pabloraw`); se empuja solo con confirmación.
 - Panel: React + Vite + TS en `admin/`, completo (3 pantallas). Hosting por decidir.
 - Sin subagentes.
 

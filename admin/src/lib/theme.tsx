@@ -4,9 +4,9 @@ type Theme = "light" | "dark" | "system";
 const Ctx = createContext<{ theme: Theme; setTheme: (t: Theme) => void }>({ theme: "system", setTheme: () => {} });
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem("pelubot-theme") as Theme) ?? "system");
+  const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem("cardan-agents-theme") as Theme) ?? "system");
   useEffect(() => {
-    localStorage.setItem("pelubot-theme", theme);
+    localStorage.setItem("cardan-agents-theme", theme);
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
     const apply = () => document.documentElement.classList.toggle("dark", theme === "dark" || (theme === "system" && mq.matches));
     apply();

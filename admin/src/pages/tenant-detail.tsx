@@ -77,7 +77,7 @@ export default function TenantDetail() {
             <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="text-on-surface-variant" aria-label="Más acciones"><MoreVertical /></Button></DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <Confirm destructive title={`¿Eliminar ${t.name}?`} confirmLabel="Eliminar peluquería" onConfirm={remove}
-                description="Se borran sus conversaciones, citas e integraciones de pelubot. No se toca su Google Calendar ni su WhatsApp, pero el bot dejará de responder."
+                description="Se borran sus conversaciones, citas e integraciones de Cardan Agents. No se toca su Google Calendar ni su WhatsApp, pero el bot dejará de responder."
                 trigger={<DropdownMenuItem variant="destructive" onSelect={(e) => e.preventDefault()}><Trash2 /> Eliminar peluquería</DropdownMenuItem>} />
             </DropdownMenuContent>
           </DropdownMenu>
